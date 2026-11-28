@@ -167,6 +167,8 @@ const built = await builder.build(
 console.log(built.collateral); // { inputs, total, return? }
 ```
 
+A UTxO given in a `collateral` part can still be spent as an input when the payer's UTxOs hold it. To keep it unspent, leave it out of the payer's UTxOs or refuse it with `canSelect`: it is put up as collateral either way.
+
 ## Related
 
 - [Transaction Basics](/apis/txbuilder/basics) - the builder, outputs and the basic parts

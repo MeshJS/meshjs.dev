@@ -219,7 +219,7 @@ import {linksApi} from "@/data/links-api";
     eyebrowIcon={<Blocks className="w-4 h-4 mr-1" />}
     eyebrow="Transaction Builder"
     title="Cardano Transaction Builder in TypeScript"
-    description="MeshTxBuilder is a chainable API for constructing any Cardano transaction. Build simple ADA transfers, Plutus script interactions, token minting, governance votes, and staking operations with automatic UTXO selection and fee calculation."
+    description="TxBuilder builds any Cardano transaction from a list of parts. Build simple ADA transfers, Plutus script interactions, token minting, governance votes, and staking operations with automatic UTXO selection and fee calculation."
     links={[
       { icon: BoltIcon, text: "Send ADA, tokens & mint NFTs", link: "/apis/txbuilder/basics" },
       { icon: DocumentCheckIcon, text: "Plutus V1/V2/V3 script spending", link: "/apis/txbuilder/smart-contracts" },
@@ -228,18 +228,16 @@ import {linksApi} from "@/data/links-api";
     codeLabel="sendAda.ts"
   >
     ```typescript
-      import { MeshTxBuilder } from '@meshsdk/transaction';
+      import { output, TxBuilder } from '@meshsdk/core';
 
-      const txBuilder = new MeshTxBuilder();
+      const builder = new TxBuilder({ network: 'preprod', provider });
 
-      const unsignedTx = await txBuilder
-        .txIn(txHash, txIndex)
-        .txOut(recipientAddress, [
-          { unit: 'lovelace', quantity: '5000000' },
-        ])
-        .changeAddress(senderAddress)
-        .selectUtxosFrom(utxos)
-        .complete();
+      const built = await builder.build(
+        output({ address: recipientAddress, value: { lovelace: 5_000_000n } }),
+        { payer: wallet }, // selects inputs, adds change, sets the fee
+      );
+      await built.sign();
+      await built.submit();
     ```
   </FeatureSplit>
 
