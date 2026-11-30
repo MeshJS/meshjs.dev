@@ -68,25 +68,18 @@ Here is what a response looks like with skills loaded:
 **AI Assistant:**
 
 ```typescript
-import { MeshTxBuilder } from '@meshsdk/transaction';
+import { output, TxBuilder } from '@meshsdk/core';
 
-const txBuilder = new MeshTxBuilder({
-  fetcher: provider,
-  submitter: provider,
-});
+const builder = new TxBuilder({ network: 'preprod', provider });
 
-const utxos = await provider.fetchAddressUTxOs(walletAddress);
+const built = await builder.build(
+  output({ address: 'addr_test1qp...', value: { lovelace: 5_000_000n } }),
+  { payer: wallet },
+);
 
-const unsignedTx = await txBuilder
-  .txOut('addr_test1qp...', [
-    { unit: 'lovelace', quantity: '5000000' }
-  ])
-  .changeAddress(walletAddress)
-  .selectUtxosFrom(utxos)
-  .complete();
-
-const signedTx = await wallet.signTx(unsignedTx);
-const txHash = await wallet.submitTx(signedTx);
+await built.sign();
+await built.submit();
+console.log(built.txHash);
 ```
 
 ## Aiken Smart Contract Support

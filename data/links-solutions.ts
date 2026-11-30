@@ -39,7 +39,7 @@ export const linksSolutions = [
 export const metaSolutions = {
   title: "Solutions",
   desc: "Mesh provides a set of solutions to help you build blockchain applications",
-  link: "/solutions",
+  link: "/resources/solutions",
   icon: FireIcon,
   items: linksSolutions,
 };
