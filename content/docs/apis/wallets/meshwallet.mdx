@@ -180,6 +180,13 @@ const wallet = new MeshWallet({
 await wallet.init();
 ```
 
+Without a stake key, Mesh fills in a fixed placeholder stake key, so `getChangeAddress()` and `getUtxos()` still use a base address that no `cardano-cli` command produces. With a payment key alone, ask for the enterprise address instead. It matches `cardano-cli address build --payment-verification-key-file`:
+
+```tsx
+const address = await wallet.getChangeAddress("enterprise");
+const utxos = await wallet.getUtxos("enterprise");
+```
+
 #### Address (read-only)
 
 A bech32 address makes a read-only wallet: it can query UTxOs and balances, but cannot sign.
@@ -391,6 +398,8 @@ const signature = await wallet.signData('mesh', address);
   "key": "a4010103272006215...b81a7f6ed4fa29cc7b33186c"
 }
 ```
+
+**Payload encoding:** a string of hex digits is signed as the bytes it encodes; any other string is signed as its UTF-8 bytes. `checkSignature` reads its `data` the same way, so pass it the exact string you signed. Use even-length hex, such as the output of `generateNonce`: `BrowserWallet` signs odd-length hex strings as text, so the same payload would not verify the same way in both wallets.
 
 Verify signatures using the [wallet ownership guide](https://meshjs.dev/guides/prove-wallet-ownership#server-verify-signature).
 

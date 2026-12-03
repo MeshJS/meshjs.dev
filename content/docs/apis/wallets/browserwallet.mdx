@@ -287,6 +287,8 @@ const signature = await wallet.signData("Hello, Mesh!", address);
 }
 ```
 
+**Payload encoding:** an even-length string of hex digits is signed as the bytes it encodes; any other string is signed as its UTF-8 bytes. `checkSignature` reads its `data` the same way, so pass it the exact string you signed. `generateNonce` returns even-length hex, so nonces work. Avoid odd-length hex strings such as `"abc"`: `BrowserWallet` signs them as text, but `checkSignature` reads them as hex, and verification fails. To send a hex payload to the wallet unchanged, pass `false` as the third argument: `signData(payload, address, false)`.
+
 See <Link href="/guides/prove-wallet-ownership">Prove Wallet Ownership</Link> to verify signatures server-side.
 
 ## Complete Example
