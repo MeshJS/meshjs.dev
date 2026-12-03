@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Metadata } from 'next';
 import { HomeLayout } from 'fumadocs-ui/layouts/home';
 import { baseOptions } from '@/app/layout.config';
 import {
@@ -12,6 +13,18 @@ import { navbarLinks } from '@/components/ui/NavLinks';
 import { Sparkles, Wand2Icon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { buttonVariants } from '@/components/ui/button';
+
+// The home page's canonical lives here rather than in the root layout, where
+// it leaked onto every route without its own (the 404 page among them).
+// alternates replaces the root's object, so the RSS link is restated.
+export const metadata: Metadata = {
+  alternates: {
+    canonical: 'https://meshjs.dev',
+    types: {
+      'application/rss+xml': 'https://meshjs.dev/rss.xml',
+    },
+  },
+};
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
