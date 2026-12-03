@@ -11,7 +11,7 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   description="Resolve common Cardano transaction failures using Mesh SDK for automatic UTXO selection and fee calculation."
   totalTime="PT10M"
   steps={[
-    { name: "Install Mesh SDK", text: "Run npm install @meshsdk/core @meshsdk/react to add the Cardano SDK." },
+    { name: "Install Mesh SDK", text: "Run npm install @meshsdk/core @meshsdk/wallet @meshsdk/react to add the Cardano SDK." },
     { name: "Configure a provider", text: "Set up a blockchain provider like Blockfrost to fetch UTXOs and submit transactions." },
     { name: "Use TxBuilder", text: "Replace manual transaction construction with TxBuilder for automatic handling." }
   ]}
@@ -87,7 +87,7 @@ TxBuilder handles all complexity automatically.
 ### Quick start
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 ### Basic usage

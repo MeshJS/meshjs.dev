@@ -63,7 +63,7 @@ Create a new Node.js project:
 mkdir nodejs-minting
 cd nodejs-minting
 npm init -y
-npm install typescript @meshsdk/core --save
+npm install typescript @meshsdk/core @meshsdk/wallet --save
 npm install --save-dev typescript
 npx tsc --init
 ```
@@ -314,7 +314,8 @@ nodejs-minting/
     "start": "tsc && node ./dist/main.js"
   },
   "dependencies": {
-    "@meshsdk/core": "^2.0.0"
+    "@meshsdk/core": "^2.0.0",
+    "@meshsdk/wallet": "^2.0.0"
   },
   "devDependencies": {
     "typescript": "^5.0.0"

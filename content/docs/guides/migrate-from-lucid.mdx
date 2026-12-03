@@ -47,7 +47,7 @@ In this guide, you migrate an existing Cardano application from Lucid to Mesh SD
 Install Mesh packages alongside your existing Lucid installation:
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 You can migrate incrementally, using both libraries during the transition.
@@ -87,7 +87,7 @@ const builder = new TxBuilder({ network: "preprod", provider }); // holds no wal
 Add Mesh to your project:
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 For React applications, `@meshsdk/react` provides wallet components and hooks.

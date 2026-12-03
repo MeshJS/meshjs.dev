@@ -46,7 +46,7 @@ Create a `package.json` file with ES module support:
 Install the Mesh SDK core package:
 
 ```bash
-npm install @meshsdk/core
+npm install @meshsdk/core @meshsdk/wallet
 ```
 
 Your `package.json` now looks like this:
@@ -55,7 +55,8 @@ Your `package.json` now looks like this:
 {
   "type": "module",
   "dependencies": {
-    "@meshsdk/core": "^2.0.0"
+    "@meshsdk/core": "^2.0.0",
+    "@meshsdk/wallet": "^2.0.0"
   },
   "scripts": {}
 }
@@ -102,7 +103,8 @@ Add a script to your `package.json`:
 {
   "type": "module",
   "dependencies": {
-    "@meshsdk/core": "^2.0.0"
+    "@meshsdk/core": "^2.0.0",
+    "@meshsdk/wallet": "^2.0.0"
   },
   "scripts": {
     "mnemonic": "node mnemonic.ts"
@@ -224,7 +226,8 @@ Add the script to your `package.json`:
 {
   "type": "module",
   "dependencies": {
-    "@meshsdk/core": "^2.0.0"
+    "@meshsdk/core": "^2.0.0",
+    "@meshsdk/wallet": "^2.0.0"
   },
   "scripts": {
     "mnemonic": "node mnemonic.ts",
@@ -262,7 +265,8 @@ mesh-hello-world/
 {
   "type": "module",
   "dependencies": {
-    "@meshsdk/core": "^2.0.0"
+    "@meshsdk/core": "^2.0.0",
+    "@meshsdk/wallet": "^2.0.0"
   },
   "scripts": {
     "mnemonic": "node mnemonic.ts",

@@ -11,7 +11,7 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   description="Connect any Cardano wallet to your dApp using Mesh SDK's unified wallet API and pre-built React components."
   totalTime="PT10M"
   steps={[
-    { name: "Install Mesh packages", text: "Run npm install @meshsdk/core @meshsdk/react to add wallet support." },
+    { name: "Install Mesh packages", text: "Run npm install @meshsdk/core @meshsdk/wallet @meshsdk/react to add wallet support." },
     { name: "Add CardanoWallet component", text: "Use the pre-built CardanoWallet React component for instant multi-wallet support." },
     { name: "Access wallet methods", text: "Use the useWallet hook to access connected wallet methods like getUtxosMesh, signTx, and submitTx." }
   ]}
@@ -73,7 +73,7 @@ Mesh normalizes wallet differences with a unified API.
 ### Quick start
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 ### Option 1: CardanoWallet component

@@ -11,7 +11,7 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   description="Configure a fully typed Cardano development environment using Mesh SDK's TypeScript-first architecture."
   totalTime="PT10M"
   steps={[
-    { name: "Install Mesh packages", text: "Run npm install @meshsdk/core to add the fully-typed Cardano SDK to your project." },
+    { name: "Install Mesh packages", text: "Run npm install @meshsdk/core @meshsdk/wallet to add the fully-typed Cardano SDK to your project." },
     { name: "Configure TypeScript", text: "Ensure tsconfig.json has strict mode enabled for maximum type safety benefits." },
     { name: "Import typed modules", text: "Import TxBuilder from @meshsdk/core and BrowserWallet from @meshsdk/wallet." },
     { name: "Use IDE autocompletion", text: "Leverage IntelliSense to explore available methods and required parameters with full type hints." }
@@ -44,7 +44,7 @@ Mesh SDK provides complete TypeScript definitions for all Cardano APIs. Catch er
 ## Quick start
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 ### Configure TypeScript
