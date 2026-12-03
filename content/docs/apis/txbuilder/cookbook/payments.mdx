@@ -3,9 +3,7 @@ title: "Payments"
 description: "Pay from a browser wallet, pay many recipients, send a whole wallet, chain payments and make an offer that expires."
 ---
 
-## Overview
-
-Five payment recipes: a browser wallet pays, a payroll goes out in batches, a whole wallet moves to a new address, payments are chained without waiting, and an offer expires. Names as in [Before you start](/apis/txbuilder/cookbook#before-you-start), plus `payouts` and `newAddress`.
+To send a payment with Mesh, pass one `output(...)` part per recipient and a payer to `builder.build()` or `builder.plan()`; the builder selects inputs, adds change and sets the fee. This page has five payment recipes: a browser wallet pays, a payroll goes out in batches, a whole wallet moves to a new address, payments are chained without waiting, and an offer expires. Names as in [Before you start](/apis/txbuilder/cookbook#before-you-start), plus `payouts` and `newAddress`.
 
 ## Pay from a Browser Wallet
 

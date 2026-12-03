@@ -20,7 +20,9 @@ import { HowToSchema } from "@/components/seo";
   ]}
 />
 
-## Overview
+To use an Aiken smart contract with Mesh, compile the validator with `aiken build`, load the compiled script from `plutus.json` in your app, then use `TxBuilder` to lock assets at the script address with a datum and unlock them with a redeemer. This guide walks through a "Hello World" validator end to end.
+
+## What will you build?
 
 In this guide, you build a complete "Hello World" smart contract on Cardano. You write the on-chain validator in [Aiken](https://aiken-lang.org/), a modern smart contract language for Cardano, then use Mesh SDK to create transactions that lock and unlock assets on the [eUTXO model](https://docs.cardano.org/about-cardano/learn/eutxo-explainer/).
 
@@ -52,7 +54,7 @@ In this guide, you build a complete "Hello World" smart contract on Cardano. You
 
 60 minutes
 
-## Quick Start
+## What is the fastest way to start?
 
 Clone the complete template:
 
@@ -65,7 +67,7 @@ npm run dev
 
 Open http://localhost:3000 to interact with the deployed contract.
 
-## Step-by-Step Guide
+## How do I build and use the contract step by step?
 
 ### Step 1: Install Aiken
 

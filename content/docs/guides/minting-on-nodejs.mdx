@@ -19,7 +19,9 @@ import { HowToSchema } from "@/components/seo";
   ]}
 />
 
-## Overview
+To mint Cardano NFTs from Node.js with Mesh, load a headless wallet from a mnemonic, build a `mint.native(...)` part with a native forging script and CIP-25 metadata, and pass it with outputs to the recipients to `TxBuilder.build()`, then sign and submit. No browser or wallet extension is involved.
+
+## Why mint on the server?
 
 Server-side minting lets you create Cardano NFTs without a browser. This is ideal for automated token distribution, airdrops, and backend services. This guide uses the [CIP-25](https://cips.cardano.org/cip/CIP-0025) metadata standard for NFT token metadata on Cardano.
 
@@ -39,7 +41,7 @@ Server-side minting lets you create Cardano NFTs without a browser. This is idea
 
 30 minutes
 
-## Quick Start
+## What is the fastest way to start?
 
 Clone the example repository:
 
@@ -51,7 +53,7 @@ npm install
 
 Add your credentials to the config and run `npm start`.
 
-## Step-by-Step Guide
+## How do I mint NFTs from Node.js step by step?
 
 ### Step 1: Set up the project
 
@@ -312,7 +314,7 @@ nodejs-minting/
     "start": "tsc && node ./dist/main.js"
   },
   "dependencies": {
-    "@meshsdk/core": "^1.0.0"
+    "@meshsdk/core": "^2.0.0"
   },
   "devDependencies": {
     "typescript": "^5.0.0"
