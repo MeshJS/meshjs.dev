@@ -12,8 +12,13 @@ export const metaAiLlmsTxt = {
 };
 export const metaAiMcp = {
   title: "Mesh MCP",
-  desc: "Access Mesh docs and get coding help directly in your editor",
+  desc: "Keyless remote MCP server: search and read Mesh docs from your editor",
   link: "/ai/mcp",
+};
+export const metaAiAgents = {
+  title: "Mesh for AI Agents",
+  desc: "One page with what coding agents need to build on Mesh: packages, versions and canonical snippets",
+  link: "/ai/agents",
 };
 export const metaAiSkills = {
   title: "Agent Skills",
@@ -21,7 +26,7 @@ export const metaAiSkills = {
   link: "/ai/skills",
 };
 
-export const linksAi = [metaAiSkills, metaAiChatbot, metaAiLlmsTxt, metaAiMcp];
+export const linksAi = [metaAiAgents, metaAiSkills, metaAiChatbot, metaAiLlmsTxt, metaAiMcp];
 
 export const metaAi = {
   title: "Mesh AI Features",

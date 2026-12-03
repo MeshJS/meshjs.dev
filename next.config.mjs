@@ -4,7 +4,7 @@ import bundleAnalyzer from '@next/bundle-analyzer';
 const withMDX = createMDX();
 
 const ACCEPTS_MARKDOWN = { type: 'header', key: 'accept', value: '.*text/markdown.*' };
-const NOT_A_PAGE = '(?!api/|_next/|llms|docs-og/|rss\\.xml|sitemap\\.xml|robots\\.txt|favicon/|\\.well-known/)';
+const NOT_A_PAGE = '(?!api/|_next/|llms|mcp(?:/|$)|docs-og/|rss\\.xml|sitemap\\.xml|robots\\.txt|favicon/|\\.well-known/)';
 // Markdown copies of pages: useful to agents, but duplicate content to a
 // search engine, which should index the HTML page they were made from.
 const NOINDEX = [{ key: 'X-Robots-Tag', value: 'noindex, follow' }];
