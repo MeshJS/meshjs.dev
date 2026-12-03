@@ -321,7 +321,7 @@ async function escrowDemo() {
   await new Promise((r) => setTimeout(r, 60000));
 
   // Step 2: Party B deposits their NFT
-  const partyBWallet = await MeshCardanoBrowserWallet.enable("nami");
+  const partyBWallet = await MeshCardanoBrowserWallet.enable("lace");
 
   const contractB = new MeshEscrowContract({
     builder,

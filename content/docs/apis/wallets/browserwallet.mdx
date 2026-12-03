@@ -1,6 +1,6 @@
 ---
 title: "Browser Wallet (CIP-30)"
-description: "Connect to CIP-30 compatible browser wallets like Eternl, Nami, Lace, and Flint."
+description: "Connect to CIP-30 compatible browser wallets like Eternl, Lace, Vespr, Typhon, and Yoroi."
 ---
 
 import Link from "fumadocs-core/link";
@@ -9,7 +9,7 @@ import Link from "fumadocs-core/link";
 
 `MeshCardanoBrowserWallet` enables your dApp to connect with users' browser extension wallets following the [CIP-30](https://cips.cardano.org/cip/CIP-30) standard. This provides a consistent interface for wallet discovery, connection, transaction signing, and data queries across all compatible wallets.
 
-**Supported wallets include:** Eternl, Nami, Lace, Flint, Typhon, GeroWallet, and any CIP-30 compliant wallet.
+**Supported wallets include:** Eternl, Lace, Vespr, Typhon, Yoroi, GeroWallet, and any CIP-30 compliant wallet.
 
 ## Quick Start
 
@@ -50,10 +50,10 @@ const wallets = MeshCardanoBrowserWallet.getInstalledWallets();
     version: "0.1.0"
   },
   {
-    id: "nami",
-    name: "Nami",
+    id: "lace",
+    name: "Lace",
     icon: "data:image/png;base64,...",
-    version: "3.0.0"
+    version: "1.0.0"
   }
 ]
 ```

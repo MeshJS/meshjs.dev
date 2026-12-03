@@ -276,7 +276,7 @@ async function swapDemo() {
   await new Promise((r) => setTimeout(r, 60000));
 
   // Step 2: Party B accepts the swap
-  const partyBWallet = await MeshCardanoBrowserWallet.enable("nami");
+  const partyBWallet = await MeshCardanoBrowserWallet.enable("lace");
 
   const contractB = new MeshSwapContract({
     builder,
