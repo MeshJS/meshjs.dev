@@ -295,22 +295,36 @@ function CustomWalletPanel() {
 
 ### Next.js
 
+In the App Router, put `MeshProvider` in a Client Component and use it from the root layout, which stays a Server Component:
+
 ```tsx
-// app/layout.tsx
+// app/providers.tsx
 "use client";
 
 import { MeshProvider } from "@meshsdk/react";
 
-export default function RootLayout({ children }) {
+export function Providers({ children }: { children: React.ReactNode }) {
+  return <MeshProvider>{children}</MeshProvider>;
+}
+```
+
+```tsx
+// app/layout.tsx
+import "@meshsdk/react/styles.css";
+import { Providers } from "./providers";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html>
+    <html lang="en">
       <body>
-        <MeshProvider>{children}</MeshProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
 }
 ```
+
+For the Pages Router, see [Getting Started with React](/react/getting-started#step-2-add-the-meshprovider).
 
 ### Vite / Create React App
 
