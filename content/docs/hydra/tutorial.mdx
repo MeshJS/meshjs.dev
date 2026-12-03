@@ -43,7 +43,7 @@ If you already have Hydra nodes running, connect to a Head with Mesh:
 ```typescript
 import { HydraProvider, HydraInstance } from "@meshsdk/hydra";
 import { BlockfrostProvider } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 // Connect to Hydra
 const hydraProvider = new HydraProvider({
@@ -222,7 +222,7 @@ For complete configuration options, see the <Link href="https://hydra.family/hea
 ```typescript
 import { HydraProvider, HydraInstance } from "@meshsdk/hydra";
 import { BlockfrostProvider } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 const blockfrost = new BlockfrostProvider("<YOUR_BLOCKFROST_KEY>");
 
@@ -251,15 +251,19 @@ await hydraProvider.init();
 Set up your wallet and commit funds when the Head is initializing:
 
 ```typescript
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { readFileSync } from "node:fs";
+import { MeshWallet } from "@meshsdk/wallet";
 
-const wallet = await MeshCardanoHeadlessWallet.fromCliKeys({
+// A cardano-cli signing key file is JSON: the key is its cborHex ("5820...")
+const aliceFundsKey = JSON.parse(readFileSync("credentials/alice-funds.sk", "utf8")).cborHex;
+
+const wallet = new MeshWallet({
   networkId: 0, // testnet
-  walletAddressType: AddressType.Base,
   fetcher: blockfrost,
   submitter: blockfrost,
-  paymentSkey: "credentials/alice-funds.sk",
+  key: { type: "cli", payment: aliceFundsKey },
 });
+await wallet.init();
 
 // Listen for Head status changes
 hydraProvider.onMessage(async (message) => {
@@ -272,8 +276,8 @@ hydraProvider.onMessage(async (message) => {
     status.tag === "HeadIsInitializing" ||
     status.headStatus === "Initializing"
   ) {
-    // Get UTxOs to commit
-    const utxos = await wallet.getUtxosMesh();
+    // Get UTxOs to commit: alice-funds.addr is an enterprise address
+    const utxos = await wallet.getUtxos("enterprise");
     const utxo = utxos[0];
 
     // Commit funds
@@ -281,7 +285,7 @@ hydraProvider.onMessage(async (message) => {
       utxo.input.txHash,
       utxo.input.outputIndex
     );
-    const signedTx = await wallet.signTx(commitTx, true, false);
+    const signedTx = await wallet.signTx(commitTx, true); // the full signed transaction
     const txHash = await wallet.submitTx(signedTx);
 
     console.log("Committed funds:", txHash);
@@ -328,7 +332,7 @@ import { output, TxBuilder } from "@meshsdk/core";
 const params = await hydraProvider.fetchProtocolParameters();
 
 // Get Alice's UTxOs in the Head
-const aliceAddress = await wallet.getChangeAddressBech32();
+const aliceAddress = await wallet.getChangeAddress("enterprise");
 const utxos = await hydraProvider.fetchAddressUTxOs(aliceAddress);
 
 // Build the transaction on the Head's parameters: the Head's provider submits
@@ -401,9 +405,10 @@ console.log("Bob L1 UTxOs:", bobBalance);
 Here is the full workflow in a single script:
 
 ```typescript
+import { readFileSync } from "node:fs";
 import { HydraProvider, HydraInstance } from "@meshsdk/hydra";
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 async function main() {
   // Setup providers
@@ -419,16 +424,18 @@ async function main() {
     submitter: blockfrost,
   });
 
-  // Setup wallet
-  const wallet = await MeshCardanoHeadlessWallet.fromCliKeys({
+  // Setup wallet: the key is the cborHex of the cardano-cli signing key file
+  const aliceFundsKey = JSON.parse(readFileSync("credentials/alice-funds.sk", "utf8")).cborHex;
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: blockfrost,
     submitter: blockfrost,
-    paymentSkey: "credentials/alice-funds.sk",
+    key: { type: "cli", payment: aliceFundsKey },
   });
+  await wallet.init();
 
-  const aliceAddress = await wallet.getChangeAddressBech32();
+  // alice-funds.addr is an enterprise address (payment key only)
+  const aliceAddress = await wallet.getChangeAddress("enterprise");
   const bobAddress = "addr_test1..."; // Bob's address
 
   // Connect to Hydra
@@ -439,12 +446,12 @@ async function main() {
     switch (message.tag) {
       case "HeadIsInitializing":
         console.log("Head initializing, committing funds...");
-        const utxos = await wallet.getUtxosMesh();
+        const utxos = await wallet.getUtxos("enterprise");
         const commitTx = await instance.commitFunds(
           utxos[0].input.txHash,
           utxos[0].input.outputIndex
         );
-        const signedCommit = await wallet.signTx(commitTx, true, false);
+        const signedCommit = await wallet.signTx(commitTx, true);
         await wallet.submitTx(signedCommit);
         break;
 
