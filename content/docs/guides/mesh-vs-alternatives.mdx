@@ -73,7 +73,7 @@ Choosing the right Cardano SDK impacts your development speed, maintainability, 
 | Learning curve | Gentle | Steep |
 | Bundle size | Includes deps | Minimal WASM |
 
-**Note:** Mesh 2.0 does not depend on CSL. `@meshsdk/core` serializes transactions through `@meshsdk/core-cst`, which is built on the Cardano JS SDK (`@cardano-sdk/core`) and Harmonic Labs' CBOR, Plutus data and UPLC libraries (dependencies of `@meshsdk/core-cst@2.0.0` on npm). A separate 1.x package, `@meshsdk/core-csl` (described on npm as utilities between Mesh and cardano-serialization-lib), is not a dependency of `@meshsdk/core@2.0.0`.
+**Note:** Mesh 2.0 does not depend on CSL. `@meshsdk/core` serializes transactions through `@meshsdk/core-cst`, which is built on the Cardano JS SDK (`@cardano-sdk/core`) and Harmonic Labs' CBOR, Plutus data and UPLC libraries (dependencies of `@meshsdk/core-cst@2.0.0` on npm). The 1.x CSL wrapper, `@meshsdk/core-csl`, is not part of Mesh 2.0: the [v2.0.0 release notes](https://github.com/MeshJS/mesh/releases/tag/v2.0.0) say to replace its imports with `@meshsdk/core-cst`.
 
 ## Mesh vs Lucid
 
