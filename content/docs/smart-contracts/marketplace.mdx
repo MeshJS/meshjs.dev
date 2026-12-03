@@ -332,7 +332,7 @@ async function marketplaceDemo() {
   await new Promise((resolve) => setTimeout(resolve, 60000));
 
   // Step 2: Buyer purchases (switch wallet in production)
-  const buyerWallet = await MeshCardanoBrowserWallet.enable("nami");
+  const buyerWallet = await MeshCardanoBrowserWallet.enable("lace");
 
   const buyerContract = new MeshMarketplaceContract(
     {

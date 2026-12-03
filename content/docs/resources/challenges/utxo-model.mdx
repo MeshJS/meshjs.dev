@@ -38,18 +38,9 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   ]}
 />
 
-The UTXO (Unspent Transaction Output) model is Cardano's fundamental architecture. Unlike Ethereum's accounts, Cardano represents value as discrete outputs that you consume and recreate in each transaction. Mesh abstracts this complexity.
+In Cardano's UTxO (unspent transaction output) model, value is held in discrete outputs locked at addresses, and every transaction spends whole outputs as inputs and creates new outputs, including change. Your balance is the sum of the unspent outputs you control; Mesh's `TxBuilder` selects inputs and adds change for you.
 
-## The concept
-
-### Ethereum: account model
-
-```
-Account: 0x123...
-Balance: 100 ETH
-```
-
-Sending 10 ETH updates the number in place. Simple, but limits parallelization.
+## How does the UTxO model work?
 
 ### Cardano: UTXO model
 
@@ -76,6 +67,15 @@ Outputs:
 ```
 
 UTXO 2 is destroyed. Two new UTXOs are created.
+
+### Compared with Ethereum: account model
+
+```
+Account: 0x123...
+Balance: 100 ETH
+```
+
+Sending 10 ETH updates the number in place. Simple, but limits parallelization.
 
 ---
 

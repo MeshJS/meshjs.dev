@@ -13,13 +13,13 @@ import {
 } from "@/components/ui/card";
 import { BuilderFlow } from "@/components/txbuilder/builder-flow";
 
+`TxBuilder` is the Cardano transaction builder in Mesh: it builds a transaction from a list of parts, such as `output(...)` or `mint.native(...)`, and a payer. The builder selects inputs, adds change and sets the fee; for scripts it also adds collateral and execution units. Then you sign and submit.
+
 > **Note:** Coming from `MeshTxBuilder`, the chain of calls? It is deprecated but still works. See [Migrating to TxBuilder](/apis/txbuilder/migration).
 
-## Overview
+Examples use `wallet` (a [wallet](/apis/wallets): a `MeshWallet` or `BrowserWallet`) and `recipient` (an address) from your application.
 
-`TxBuilder` builds a Cardano transaction from a list of parts, such as `output(...)` or `mint.native(...)`. You name a payer, and the builder selects inputs, adds change and sets the fee; for scripts it also adds collateral and execution units. Then you sign and submit. Examples use `wallet` (a [wallet](/apis/wallets): a `MeshWallet` or `BrowserWallet`) and `recipient` (an address) from your application.
-
-## Quick Start
+## How do I build and submit a transaction?
 
 ```tsx
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
@@ -41,7 +41,7 @@ console.log(built.txHash);
 
 `TxBuilder` lives in `@meshsdk/transaction`, and `@meshsdk/core` re-exports it. Amounts are `bigint`. `built.tx` is the unsigned transaction as a hex string (CBOR). For other providers, see [Providers](/providers).
 
-## How It Works
+## How does TxBuilder work?
 
 You make one builder; each `build()` or `plan()` call takes the parts and `{ payer }`. Build one transaction, or plan one or several. Every underlined name in the scheme is a link to the page that explains it.
 

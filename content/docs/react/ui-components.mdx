@@ -428,7 +428,7 @@ import "@meshsdk/react/styles.css";
 
 **Problem:** Components throw an error about missing context.
 
-**Solution:** Wrap your app with `MeshProvider`:
+**Solution:** Wrap your app with `MeshProvider`. In the Next.js App Router, render it from a `"use client"` providers file, as shown in [Getting Started](/react/getting-started#step-2-add-the-meshprovider). In the Pages Router:
 
 ```tsx
 import { MeshProvider } from "@meshsdk/react";
