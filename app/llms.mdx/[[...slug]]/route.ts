@@ -18,7 +18,9 @@ export async function GET(
   if (slug.length === 0) {
     body = getLLMIndex();
   } else {
-    const page = source.getPage(slug);
+    // `/apis/index.md` is a natural guess for the page at `/apis`.
+    const page =
+      source.getPage(slug) ?? (slug.at(-1) === 'index' ? source.getPage(slug.slice(0, -1)) : undefined);
     if (!page) notFound();
     body = await getLLMText(page);
   }
