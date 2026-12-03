@@ -352,19 +352,19 @@ const transactions = await provider.get(
 
 ```tsx
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 // Initialize provider
 const provider = new BlockfrostProvider("<YOUR_API_KEY>");
 
 // Create wallet instance
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0, // 0 = testnet, 1 = mainnet
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: ["your", "mnemonic", "phrase", "..."],
+  key: { type: "mnemonic", words: ["your", "mnemonic", "phrase", "..."] },
 });
+await wallet.init();
 
 // Build transaction: the wallet pays, and the builder reads its UTxOs
 const builder = new TxBuilder({ network: "preprod", provider });

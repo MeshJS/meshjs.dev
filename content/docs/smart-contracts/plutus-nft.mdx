@@ -234,11 +234,11 @@ console.log("Mint Price:", Number(oracleData.lovelacePrice) / 1000000, "ADA");
 ```typescript
 import { MeshPlutusNFTContract } from "@meshsdk/contract";
 import { BlockfrostProvider, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 async function nftMintingMachineDemo() {
   // Connect wallet
-  const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+  const wallet = await BrowserWallet.enable("eternl");
 
   // Initialize provider and builder (one builder serves every step)
   const provider = new BlockfrostProvider("<Your-API-Key>");

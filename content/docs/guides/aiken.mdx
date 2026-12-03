@@ -233,7 +233,7 @@ export function LockFunds() {
     const provider = new KoiosProvider("preprod");
 
     // Get wallet info
-    const usedAddresses = await wallet.getUsedAddressesBech32();
+    const usedAddresses = await wallet.getUsedAddresses();
     const ownerPubKeyHash = resolvePaymentKeyHash(usedAddresses[0]);
 
     // Create the datum with owner's public key hash
@@ -294,7 +294,7 @@ export function UnlockFunds() {
 
     // Get wallet info
     const changeAddress = await wallet.getChangeAddress();
-    const usedAddresses = await wallet.getUsedAddressesBech32();
+    const usedAddresses = await wallet.getUsedAddresses();
     const ownerPubKeyHash = resolvePaymentKeyHash(usedAddresses[0]);
 
     // Recreate the original datum
@@ -378,7 +378,7 @@ export default function HelloWorldContract() {
   async function lockAda() {
     setLoading(true);
     try {
-      const usedAddresses = await wallet.getUsedAddressesBech32();
+      const usedAddresses = await wallet.getUsedAddresses();
       const ownerPubKeyHash = resolvePaymentKeyHash(usedAddresses[0]);
 
       const datum = createDatum(ownerPubKeyHash);
@@ -404,7 +404,7 @@ export default function HelloWorldContract() {
     setLoading(true);
     try {
       const changeAddress = await wallet.getChangeAddress();
-      const usedAddresses = await wallet.getUsedAddressesBech32();
+      const usedAddresses = await wallet.getUsedAddresses();
       const ownerPubKeyHash = resolvePaymentKeyHash(usedAddresses[0]);
 
       const datum = createDatum(ownerPubKeyHash);

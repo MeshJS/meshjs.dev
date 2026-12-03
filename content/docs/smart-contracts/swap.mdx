@@ -240,14 +240,14 @@ console.log("Swap cancelled. Transaction hash:", txHash);
 ```typescript
 import { MeshSwapContract } from "@meshsdk/contract";
 import { BlockfrostProvider, TxBuilder, Asset } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 async function swapDemo() {
   const provider = new BlockfrostProvider("<Your-API-Key>");
   const builder = new TxBuilder({ network: "preprod", provider }); // one builder for both parties
 
   // Party A wants to trade 10 ADA for an NFT
-  const partyAWallet = await MeshCardanoBrowserWallet.enable("eternl");
+  const partyAWallet = await BrowserWallet.enable("eternl");
 
   const contractA = new MeshSwapContract({
     builder,
@@ -276,7 +276,7 @@ async function swapDemo() {
   await new Promise((r) => setTimeout(r, 60000));
 
   // Step 2: Party B accepts the swap
-  const partyBWallet = await MeshCardanoBrowserWallet.enable("lace");
+  const partyBWallet = await BrowserWallet.enable("lace");
 
   const contractB = new MeshSwapContract({
     builder,

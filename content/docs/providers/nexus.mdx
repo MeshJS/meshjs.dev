@@ -318,17 +318,17 @@ provider.onTxConfirmed(txHash, () => {
 ```ts
 import { output, TxBuilder } from "@meshsdk/core";
 import { NexusProvider } from "@meshsdk/provider";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 const provider = new NexusProvider("<YOUR_API_KEY>", "preprod");
 
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0,
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: ["your", "mnemonic", "phrase", "..."],
+  key: { type: "mnemonic", words: ["your", "mnemonic", "phrase", "..."] },
 });
+await wallet.init();
 
 const builder = new TxBuilder({ network: "preprod", provider });
 

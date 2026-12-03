@@ -172,11 +172,11 @@ console.log("Gift card redeemed. Transaction hash:", txHash);
 ```typescript
 import { MeshGiftCardContract } from "@meshsdk/contract";
 import { BlockfrostProvider, TxBuilder, Asset } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 async function giftcardDemo() {
   // Connect wallet (gift card creator)
-  const creatorWallet = await MeshCardanoBrowserWallet.enable("eternl");
+  const creatorWallet = await BrowserWallet.enable("eternl");
 
   // Initialize provider
   const provider = new BlockfrostProvider("<Your-API-Key>");
@@ -207,7 +207,7 @@ async function giftcardDemo() {
   await new Promise((resolve) => setTimeout(resolve, 60000));
 
   // Step 2: Recipient redeems (switch wallet in production)
-  const recipientWallet = await MeshCardanoBrowserWallet.enable("lace");
+  const recipientWallet = await BrowserWallet.enable("lace");
 
   const recipientContract = new MeshGiftCardContract({
     builder, // the same builder serves the recipient

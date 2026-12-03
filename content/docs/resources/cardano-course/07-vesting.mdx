@@ -239,7 +239,7 @@ import {
   spend,
   validity,
 } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 import blueprint from "./plutus.json";
 
 const provider = new BlockfrostProvider("YOUR_BLOCKFROST_API_KEY");
@@ -274,15 +274,15 @@ const assets = [
 
 ```ts
 // Initialize wallet
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0,
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: ["your", "mnemonic", "here"],
+  key: { type: "mnemonic", words: ["your", "mnemonic", "here"] },
 });
+await wallet.init();
 
-const changeAddress = await wallet.getChangeAddressBech32();
+const changeAddress = await wallet.getChangeAddress();
 
 // Get public key hashes
 const { pubKeyHash: ownerPubKeyHash } = deserializeAddress(changeAddress);

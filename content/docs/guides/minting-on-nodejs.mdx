@@ -171,7 +171,7 @@ import {
   resolveScriptHash,
   stringToHex,
 } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 import type { AssetMetadata } from "@meshsdk/core";
 
 import { metadata } from "./metadata.js";
@@ -195,15 +195,15 @@ async function main() {
   const provider = new BlockfrostProvider(BLOCKFROST_KEY);
 
   // Initialize wallet
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: NETWORK_ID,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
-    mnemonic: MNEMONIC,
+    key: { type: "mnemonic", words: MNEMONIC },
   });
+  await wallet.init();
 
-  const walletAddress = await wallet.getChangeAddressBech32();
+  const walletAddress = await wallet.getChangeAddress();
   console.log("Wallet address:", walletAddress);
 
   // Create forging script from wallet address
@@ -212,7 +212,7 @@ async function main() {
   console.log("Policy ID:", policyId);
 
   // Get UTxOs
-  const utxos = await wallet.getUtxosMesh();
+  const utxos = await wallet.getUtxos();
   if (utxos.length === 0) {
     throw new Error("No UTxOs available. Fund the wallet first.");
   }

@@ -18,7 +18,7 @@ import { HowToSchema } from "@/components/seo";
   ]}
 />
 
-To prove a user owns a Cardano wallet, have your server issue a nonce with `generateNonce`, ask the wallet to sign it with `wallet.signData(address, nonce)` (CIP-8 over CIP-30), and verify the result on the server with `checkSignature(nonce, signature, address)`. A valid signature shows the user controls the key behind that address.
+To prove a user owns a Cardano wallet, have your server issue a nonce with `generateNonce`, ask the wallet to sign it with `wallet.signData(nonce, address)` (CIP-8 over CIP-30), and verify the result on the server with `checkSignature(nonce, signature, address)`. A valid signature shows the user controls the key behind that address.
 
 ## What is wallet ownership verification?
 
@@ -78,7 +78,7 @@ export function SignIn() {
     if (!connected) return;
 
     // Get the user's first used address
-    const userAddress = (await wallet.getUsedAddressesBech32())[0];
+    const userAddress = (await wallet.getUsedAddresses())[0];
 
     // Send to server to get a nonce
     const response = await fetch("/api/auth/nonce", {
@@ -159,7 +159,7 @@ export function SignIn() {
       setStatus("signing");
 
       // Get user address
-      const userAddress = (await wallet.getUsedAddressesBech32())[0];
+      const userAddress = (await wallet.getUsedAddresses())[0];
 
       // Get nonce from server
       const nonceRes = await fetch("/api/auth/nonce", {
@@ -170,7 +170,7 @@ export function SignIn() {
       const { nonce } = await nonceRes.json();
 
       // Sign the nonce with the wallet
-      const signature = await wallet.signData(userAddress, nonce);
+      const signature = await wallet.signData(nonce, userAddress);
 
       // Verify signature on server
       setStatus("verifying");
@@ -308,7 +308,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function signIn() {
     if (!connected) return;
 
-    const userAddress = (await wallet.getUsedAddressesBech32())[0];
+    const userAddress = (await wallet.getUsedAddresses())[0];
 
     // Get nonce
     const nonceRes = await fetch("/api/auth/nonce", {
@@ -319,7 +319,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { nonce } = await nonceRes.json();
 
     // Sign nonce
-    const signature = await wallet.signData(userAddress, nonce);
+    const signature = await wallet.signData(nonce, userAddress);
 
     // Verify
     const verifyRes = await fetch("/api/auth/verify", {
@@ -402,8 +402,8 @@ export default function ProtectedPage() {
 
 ```typescript
 // Use the same address for signing and verification
-const address = (await wallet.getUsedAddressesBech32())[0];
-const signature = await wallet.signData(address, nonce);
+const address = (await wallet.getUsedAddresses())[0];
+const signature = await wallet.signData(nonce, address);
 // Send this exact address to the server
 ```
 
@@ -426,7 +426,7 @@ expires: Date.now() + 10 * 60 * 1000,
 
 ```typescript
 try {
-  const signature = await wallet.signData(address, nonce);
+  const signature = await wallet.signData(nonce, address);
 } catch (error) {
   if (error.message.includes("User rejected")) {
     // Show "Please sign to continue" message
@@ -442,7 +442,7 @@ try {
 
 ```typescript
 // Client
-const signature = await wallet.signData(address, nonce);
+const signature = await wallet.signData(nonce, address);
 // signature is { signature: string, key: string }
 
 // Server

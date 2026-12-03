@@ -154,7 +154,7 @@ import {
   validity,
 } from "@meshsdk/core";
 import type { UtxoInput } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 // Configuration - Replace with your Blockfrost API key
 const provider = new BlockfrostProvider("YOUR_BLOCKFROST_API_KEY");
@@ -201,15 +201,15 @@ Create a function that builds the multi-sig minting transaction:
 ```tsx
 async function buildMintTx(inputs: UtxoInput[], changeAddress: string) {
   // Initialize the minting wallet
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
-    mnemonic: mintingWallet,
+    key: { type: "mnemonic", words: mintingWallet },
   });
+  await wallet.init();
 
   // Get the minting wallet's public key hash
   const { pubKeyHash: keyHash } = deserializeAddress(
-    await wallet.getChangeAddressBech32()
+    await wallet.getChangeAddress()
   );
 
   // Create the native script with time lock and signature requirement:
@@ -371,7 +371,7 @@ import {
   validity,
 } from "@meshsdk/core";
 import type { UtxoInput } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 const provider = new BlockfrostProvider("YOUR_BLOCKFROST_API_KEY");
 const builder = new TxBuilder({ network: "preprod", provider });
@@ -386,14 +386,14 @@ const demoAssetMetadata = {
 const mintingWallet = ["your", "mnemonic", "phrases", "here"];
 
 async function buildMintTx(inputs: UtxoInput[], changeAddress: string) {
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
-    mnemonic: mintingWallet,
+    key: { type: "mnemonic", words: mintingWallet },
   });
+  await wallet.init();
 
   const { pubKeyHash: keyHash } = deserializeAddress(
-    await wallet.getChangeAddressBech32()
+    await wallet.getChangeAddress()
   );
 
   const expirySlot = builder.slotAt(Date.now() + 60 * 60 * 1000);

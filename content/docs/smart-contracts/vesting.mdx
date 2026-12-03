@@ -218,11 +218,11 @@ console.log("Funds withdrawn. Transaction hash:", txHash);
 ```typescript
 import { MeshVestingContract } from "@meshsdk/contract";
 import { BlockfrostProvider, TxBuilder, Asset } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 async function vestingDemo() {
   // Connect wallet (owner/depositor)
-  const ownerWallet = await MeshCardanoBrowserWallet.enable("eternl");
+  const ownerWallet = await BrowserWallet.enable("eternl");
 
   // Initialize provider
   const provider = new BlockfrostProvider("<Your-API-Key>");

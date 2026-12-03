@@ -36,19 +36,19 @@ Send 1 ADA to another address:
 
 ```typescript
 import { YaciProvider, TxBuilder, customNetwork, output } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 // Connect to devnet
 const provider = new YaciProvider("https://yaci-node.meshjs.dev/api/v1/");
 
 // Create wallet
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0,
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: "your mnemonic words here".split(" "),
+  key: { type: "mnemonic", words: "your mnemonic words here".split(" ") },
 });
+await wallet.init();
 
 // Build and submit transaction
 const builder = new TxBuilder({
@@ -145,29 +145,32 @@ console.log("Min fee constant:", params.minFeeB);
 
 ```typescript
 import { YaciProvider } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 const provider = new YaciProvider();
 
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0, // testnet
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: [
-    "test", "test", "test", "test", "test", "test",
-    "test", "test", "test", "test", "test", "test",
-    "test", "test", "test", "test", "test", "test",
-    "test", "test", "test", "test", "test", "sauce"
-  ],
+  key: {
+    type: "mnemonic",
+    words: [
+      "test", "test", "test", "test", "test", "test",
+      "test", "test", "test", "test", "test", "test",
+      "test", "test", "test", "test", "test", "test",
+      "test", "test", "test", "test", "test", "sauce"
+    ],
+  },
 });
+await wallet.init();
 ```
 
 ### Step 2: Get UTxOs and addresses
 
 ```typescript
-const utxos = await wallet.getUtxosMesh();
-const changeAddress = await wallet.getChangeAddressBech32();
+const utxos = await wallet.getUtxos();
+const changeAddress = await wallet.getChangeAddress();
 
 console.log("Available UTxOs:", utxos.length);
 console.log("Change address:", changeAddress);
@@ -212,7 +215,7 @@ Full working example with error handling:
 
 ```typescript
 import { YaciProvider, TxBuilder, customNetwork, output } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 async function sendAda() {
   // Configuration
@@ -235,17 +238,17 @@ async function sendAda() {
   }
 
   // Initialize wallet
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
-    mnemonic: MNEMONIC.split(" "),
+    key: { type: "mnemonic", words: MNEMONIC.split(" ") },
   });
+  await wallet.init();
 
   // Get wallet state
-  const changeAddress = await wallet.getChangeAddressBech32();
-  const utxos = await wallet.getUtxosMesh();
+  const changeAddress = await wallet.getChangeAddress();
+  const utxos = await wallet.getUtxos();
 
   console.log("Sender address:", changeAddress);
   console.log("Available UTxOs:", utxos.length);
@@ -372,7 +375,7 @@ devnet:default> topup <your-address> 1000
 Check your available balance:
 
 ```typescript
-const utxos = await wallet.getUtxosMesh();
+const utxos = await wallet.getUtxos();
 const total = utxos.reduce((sum, u) => {
   const lovelace = u.output.amount.find((a) => a.unit === "lovelace");
   return sum + BigInt(lovelace?.quantity || 0);

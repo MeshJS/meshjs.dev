@@ -23,10 +23,10 @@ npm install @meshsdk/core
 
 ```tsx
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 // Connect to a browser wallet
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+const wallet = await BrowserWallet.enable("eternl");
 
 // Initialize provider and transaction builder
 const provider = new BlockfrostProvider("<YOUR_API_KEY>");
@@ -47,7 +47,7 @@ const txHash = built.txHash;
 
 | Category | Purpose | Key Classes |
 |----------|---------|-------------|
-| [Wallets](/apis/wallets) | Connect and interact with user wallets | `MeshCardanoBrowserWallet`, `MeshCardanoHeadlessWallet` |
+| [Wallets](/apis/wallets) | Connect and interact with user wallets | `BrowserWallet`, `MeshWallet` |
 | [Transaction Builder](/apis/txbuilder) | Construct and customize transactions | `TxBuilder` |
 | [Transaction Parser](/apis/txparser) | Parse and test transaction data | `MeshTxParser`, `TxTester` |
 | [Data](/apis/data) | Handle Cardano data types and conversions | `MeshValue`, JSON/Mesh formats |
@@ -60,17 +60,17 @@ Connect to browser extension wallets (CIP-30) or create server-side wallets for 
 
 ```tsx
 // Browser wallet (frontend)
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+import { BrowserWallet } from "@meshsdk/wallet";
+const wallet = await BrowserWallet.enable("eternl");
 
 // Headless wallet (backend)
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+import { MeshWallet } from "@meshsdk/wallet";
+const wallet = new MeshWallet({
   networkId: 0,
-  walletAddressType: AddressType.Base,
   fetcher: provider,
-  mnemonic: ["..."],
+  key: { type: "mnemonic", words: ["..."] },
 });
+await wallet.init();
 ```
 
 [Learn more about Wallets →](/apis/wallets)

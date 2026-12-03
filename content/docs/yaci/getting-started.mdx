@@ -302,7 +302,7 @@ Set up a local devnet and verify it works:
 
 ```typescript
 import { YaciProvider } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 async function main() {
   // Connect to local devnet
@@ -313,16 +313,16 @@ async function main() {
   console.log("Devnet epoch:", params.epoch);
 
   // Create wallet from default mnemonic
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
-    mnemonic: "test test test test test test test test test test test test test test test test test test test test test test test sauce".split(" "),
+    key: { type: "mnemonic", words: "test test test test test test test test test test test test test test test test test test test test test test test sauce".split(" ") },
   });
+  await wallet.init();
 
   // Get wallet address
-  const address = await wallet.getChangeAddressBech32();
+  const address = await wallet.getChangeAddress();
   console.log("Wallet address:", address);
 
   // Fund wallet (use yaci-cli topup command first)

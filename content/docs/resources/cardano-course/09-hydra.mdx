@@ -278,7 +278,7 @@ Use the same transaction format as Layer 1. A head has its own protocol paramete
 
 ```ts
 import { output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 // Build transaction (same as Layer 1!), on the head's protocol parameters
 const builder = new TxBuilder({ network: "preprod", params: headParams });
@@ -372,15 +372,15 @@ hydra-demo/
 import WebSocket from "ws";
 import { output, TxBuilder } from "@meshsdk/core";
 import type { Protocol } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 export class HydraClient {
   private ws: WebSocket;
-  private wallet: MeshCardanoHeadlessWallet;
+  private wallet: MeshWallet;
   private builder: TxBuilder;
   private headUtxos: Map<string, any> = new Map();
 
-  constructor(nodeUrl: string, wallet: MeshCardanoHeadlessWallet, headParams: Protocol) {
+  constructor(nodeUrl: string, wallet: MeshWallet, headParams: Protocol) {
     this.ws = new WebSocket(nodeUrl);
     this.wallet = wallet;
     // The head's own protocol parameters, from the file the head was started with
@@ -423,7 +423,7 @@ export class HydraClient {
   }
 
   async sendPayment(recipient: string, amount: string) {
-    const myAddress = await this.wallet.getChangeAddressBech32();
+    const myAddress = await this.wallet.getChangeAddress();
 
     const built = await this.builder.build(
       output({ address: recipient, value: { lovelace: BigInt(amount) } }),

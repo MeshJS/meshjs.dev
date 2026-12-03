@@ -358,16 +358,16 @@ console.log("Owner token:", content.ownerToken);
 ```typescript
 import { MeshContentOwnershipContract } from "@meshsdk/contract";
 import { BlockfrostProvider, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 async function contentOwnershipDemo() {
-  const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+  const wallet = await BrowserWallet.enable("eternl");
   const provider = new BlockfrostProvider("<Your-API-Key>");
 
   // Step 1: Initial Setup (ONE TIME)
   const builder = new TxBuilder({ network: "preprod", provider });
 
-  const operationAddress = await wallet.getChangeAddressBech32();
+  const operationAddress = await wallet.getChangeAddress();
 
   let contract = new MeshContentOwnershipContract(
     {

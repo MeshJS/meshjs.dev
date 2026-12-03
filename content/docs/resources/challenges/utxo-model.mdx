@@ -123,10 +123,10 @@ Mesh lets you describe intent instead of managing UTXOs manually.
 
 ```typescript
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 const provider = new BlockfrostProvider("<your-api-key>");
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+const wallet = await BrowserWallet.enable("eternl");
 
 const builder = new TxBuilder({ network: "preprod", provider });
 
@@ -191,10 +191,10 @@ const built = await builder.build(
 ## View wallet UTXOs
 
 ```typescript
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
-const utxos = await wallet.getUtxosMesh();
+const wallet = await BrowserWallet.enable("eternl");
+const utxos = await wallet.getUtxos();
 
 utxos.forEach(utxo => {
   console.log(`UTXO: ${utxo.input.txHash}#${utxo.input.outputIndex}`);

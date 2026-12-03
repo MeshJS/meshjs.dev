@@ -299,7 +299,7 @@ Access wallet state and connection functions from any component.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `wallet` | `MeshCardanoBrowserWallet` | Wallet instance with CIP-30 methods |
+| `wallet` | `BrowserWallet` | Wallet instance with CIP-30 methods |
 | `connected` | `boolean` | Whether a wallet is connected |
 | `connecting` | `boolean` | Whether connection is in progress |
 | `name` | `string` | Name of the connected wallet |
@@ -542,10 +542,10 @@ import "@meshsdk/react/styles.css";
 
 **Problem:** TypeScript doesn't recognize wallet methods.
 
-**Solution:** The `wallet` object from `useWallet()` is a `MeshCardanoBrowserWallet` instance. Import types from `@meshsdk/wallet`:
+**Solution:** The `wallet` object from `useWallet()` is a `BrowserWallet` instance. Import types from `@meshsdk/wallet`:
 
 ```tsx
-import type { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import type { BrowserWallet } from "@meshsdk/wallet";
 ```
 
 ## Related Links

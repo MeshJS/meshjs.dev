@@ -34,7 +34,7 @@ const script = { code: scriptCbor, version: "V3" as const };
 const scriptAddress = resolvePlutusScriptAddress(script, 0);
 
 // Get wallet info
-const address = await wallet.getChangeAddressBech32();
+const address = await wallet.getChangeAddress();
 const hash = resolvePaymentKeyHash(address);
 
 // Build lock transaction: the wallet pays and gets the change
@@ -96,11 +96,11 @@ Retrieve the user's address and payment key hash for the datum.
 
 ```typescript
 import { resolvePaymentKeyHash } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
-async function getWalletInfo(wallet: MeshCardanoBrowserWallet) {
+async function getWalletInfo(wallet: BrowserWallet) {
   // Get the user's address
-  const addresses = await wallet.getUsedAddressesBech32();
+  const addresses = await wallet.getUsedAddresses();
   const address = addresses[0];
 
   if (!address) {
@@ -139,9 +139,9 @@ Create a transaction that sends assets to the script address with the datum atta
 
 ```typescript
 import { BlockfrostProvider, Data, TxBuilder, output } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
-async function lockAssets(wallet: MeshCardanoBrowserWallet, amount: string) {
+async function lockAssets(wallet: BrowserWallet, amount: string) {
   const { scriptAddress } = getScript();
   const { address, hash } = await getWalletInfo(wallet);
 
@@ -228,9 +228,9 @@ Create a transaction that spends the script UTXO with the correct redeemer.
 
 ```typescript
 import { BlockfrostProvider, Data, TxBuilder, guard, output, spend } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
-async function redeemAssets(wallet: MeshCardanoBrowserWallet) {
+async function redeemAssets(wallet: BrowserWallet) {
   const { script, scriptAddress } = getScript();
   const { address, hash } = await getWalletInfo(wallet);
   const provider = new BlockfrostProvider("<YOUR_API_KEY>");
@@ -301,7 +301,7 @@ import {
   PlutusScript,
   Data,
 } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 import blueprint from "./hello_world/plutus.json";
 
 // Configuration
@@ -326,8 +326,8 @@ function getScript(): { script: PlutusScript; scriptAddress: string } {
   return { script, scriptAddress };
 }
 
-async function getWalletInfo(wallet: MeshCardanoBrowserWallet) {
-  const addresses = await wallet.getUsedAddressesBech32();
+async function getWalletInfo(wallet: BrowserWallet) {
+  const addresses = await wallet.getUsedAddresses();
   const address = addresses[0];
   if (!address) throw new Error("No address found");
 
@@ -337,7 +337,7 @@ async function getWalletInfo(wallet: MeshCardanoBrowserWallet) {
 
 // Lock assets at script address
 export async function lockAssets(
-  wallet: MeshCardanoBrowserWallet,
+  wallet: BrowserWallet,
   lovelaceAmount: string
 ): Promise<string> {
   const { scriptAddress } = getScript();
@@ -363,7 +363,7 @@ export async function lockAssets(
 }
 
 // Redeem assets from script address
-export async function redeemAssets(wallet: MeshCardanoBrowserWallet): Promise<string> {
+export async function redeemAssets(wallet: BrowserWallet): Promise<string> {
   const { script, scriptAddress } = getScript();
   const { address, hash } = await getWalletInfo(wallet);
 

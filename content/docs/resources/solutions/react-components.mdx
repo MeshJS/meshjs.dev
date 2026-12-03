@@ -251,7 +251,7 @@ function NetworkBadge() {
 Build fully custom wallet interfaces:
 
 ```tsx
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 import { useWallet, useLovelace, useAssets } from "@meshsdk/react";
 
 function CustomWalletPanel() {
@@ -260,7 +260,7 @@ function CustomWalletPanel() {
   const assets = useAssets();
 
   if (!connected) {
-    const wallets = MeshCardanoBrowserWallet.getInstalledWallets();
+    const wallets = BrowserWallet.getInstalledWallets();
 
     return (
       <div className="wallet-selector">
