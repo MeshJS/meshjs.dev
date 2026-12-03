@@ -88,8 +88,10 @@ export const metadata: Metadata = {
   referrer: 'origin-when-cross-origin',
   category: 'technology',
   classification: 'Blockchain Development Tools',
+  // No canonical here: it would be inherited by every route that does not
+  // set its own, including the 404 page. The home route sets it in
+  // app/(home)/layout.tsx and each docs page in its generateMetadata.
   alternates: {
-    canonical: 'https://meshjs.dev',
     types: {
       'application/rss+xml': 'https://meshjs.dev/rss.xml',
     },
@@ -187,8 +189,8 @@ const structuredData = {
       logo: {
         '@type': 'ImageObject',
         url: 'https://meshjs.dev/logo-mesh/mesh.png',
-        width: 512,
-        height: 512,
+        width: 1000,
+        height: 500,
       },
       sameAs: [
         'https://twitter.com/meshsdk',
@@ -214,26 +216,20 @@ const structuredData = {
         '@id': 'https://meshjs.dev/#organization',
       },
       inLanguage: 'en-US',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: {
-          '@type': 'EntryPoint',
-          urlTemplate: 'https://meshjs.dev/search?q={search_term_string}',
-        },
-        'query-input': 'required name=search_term_string',
-      },
+      // No SearchAction: search is a client-side dialog, there is no
+      // /search?q= URL for a sitelinks search box to send queries to.
     },
     {
-      '@type': 'SoftwareApplication',
+      '@type': 'SoftwareSourceCode',
       '@id': 'https://meshjs.dev/#software',
       name: 'Mesh SDK',
-      applicationCategory: 'DeveloperApplication',
-      operatingSystem: 'Cross-platform',
-      offers: {
-        '@type': 'Offer',
-        price: '0',
-        priceCurrency: 'USD',
-      },
+      url: 'https://meshjs.dev',
+      codeRepository: 'https://github.com/MeshJS/mesh',
+      programmingLanguage: 'TypeScript',
+      runtimePlatform: ['Node.js', 'Web browser'],
+      license: 'https://www.apache.org/licenses/LICENSE-2.0',
+      author: { '@id': 'https://meshjs.dev/#organization' },
+      publisher: { '@id': 'https://meshjs.dev/#organization' },
       downloadUrl: 'https://www.npmjs.com/package/@meshsdk/core',
       description: 'TypeScript SDK for Cardano dApp development with React wallet components, transaction builders, NFT minting, and smart contract tools',
     },
@@ -249,9 +245,6 @@ export default function Layout({ children }: { children: ReactNode }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-        {/* Preconnect to improve performance */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* DNS Prefetch for external resources */}
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
       </head>

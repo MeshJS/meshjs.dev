@@ -4,7 +4,6 @@ import { getContentDate } from '@/lib/content-dates';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://meshjs.dev';
-  const currentDate = new Date();
 
   // Get all documentation pages from the source with granular priorities
   const docPages = source.getPages().map((page) => {
@@ -40,47 +39,48 @@ export default function sitemap(): MetadataRoute.Sitemap {
     };
   });
 
-  // Static pages with high priority
+  // Static pages with high priority. Each is dated by the file it renders,
+  // never by build time: a lastmod that moves on every deploy means nothing.
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
-      lastModified: currentDate,
+      lastModified: getContentDate('app/(home)/page.mdx'),
       changeFrequency: 'daily',
       priority: 1.0,
     },
     {
       url: `${baseUrl}/guides`,
-      lastModified: currentDate,
+      lastModified: getContentDate('content/docs/guides/index.mdx'),
       changeFrequency: 'weekly',
       priority: 0.95,
     },
     {
       url: `${baseUrl}/apis`,
-      lastModified: currentDate,
+      lastModified: getContentDate('content/docs/apis/index.mdx'),
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/react`,
-      lastModified: currentDate,
+      lastModified: getContentDate('content/docs/react/index.mdx'),
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/providers`,
-      lastModified: currentDate,
+      lastModified: getContentDate('content/docs/providers/index.mdx'),
       changeFrequency: 'monthly',
       priority: 0.85,
     },
     {
       url: `${baseUrl}/resources`,
-      lastModified: currentDate,
+      lastModified: getContentDate('content/docs/resources/index.mdx'),
       changeFrequency: 'monthly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: currentDate,
+      lastModified: getContentDate('content/docs/about/index.mdx'),
       changeFrequency: 'monthly',
       priority: 0.6,
     },

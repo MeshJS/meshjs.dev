@@ -5,6 +5,12 @@ const withMDX = createMDX();
 
 const ACCEPTS_MARKDOWN = { type: 'header', key: 'accept', value: '.*text/markdown.*' };
 const NOT_A_PAGE = '(?!api/|_next/|llms|docs-og/|rss\\.xml|sitemap\\.xml|robots\\.txt|favicon/|\\.well-known/)';
+// Markdown copies of pages: useful to agents, but duplicate content to a
+// search engine, which should index the HTML page they were made from.
+const NOINDEX = [{ key: 'X-Robots-Tag', value: 'noindex, follow' }];
+// Page URLs answer with HTML or markdown depending on Accept (see rewrites),
+// so shared caches must key on it.
+const VARY_ACCEPT = [{ key: 'Vary', value: 'Accept' }];
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
@@ -73,9 +79,19 @@ const config = {
           },
         ],
       },
-      // Cache static assets for 1 year (immutable)
+      // Rules below override the X-Robots-Tag above: when several rules set
+      // the same header, Next sends the value from the last one that matches.
+      { source: '/:path(.*)\\.md', headers: NOINDEX },
+      { source: '/llms.mdx', headers: NOINDEX },
+      { source: '/llms.mdx/:path*', headers: NOINDEX },
+      { source: '/', has: [ACCEPTS_MARKDOWN], headers: NOINDEX },
+      { source: `/:path(${NOT_A_PAGE}.+)`, has: [ACCEPTS_MARKDOWN], headers: NOINDEX },
+      { source: '/', headers: VARY_ACCEPT },
+      { source: `/:path(${NOT_A_PAGE}.+)`, headers: VARY_ACCEPT },
+      // Cache static assets for 1 year (immutable). Not /docs-og/: those
+      // cards are drawn from page titles, which change between deploys.
       {
-        source: '/:path*.(ico|png|jpg|jpeg|gif|svg|webp|avif|woff|woff2|mp4|webm)',
+        source: '/:path((?!docs-og/).*)\\.:ext(ico|png|jpg|jpeg|gif|svg|webp|avif|woff|woff2|mp4|webm)',
         headers: [
           {
             key: 'Cache-Control',
