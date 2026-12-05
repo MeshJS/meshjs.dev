@@ -78,7 +78,7 @@ Create and initialize a new project:
 mkdir nft-collection
 cd nft-collection
 bun init -y
-bun add @meshsdk/core
+bun add @meshsdk/core @meshsdk/wallet
 ```
 
 **What to expect:** A new project with `package.json` and `@meshsdk/core` installed.
@@ -88,7 +88,7 @@ bun add @meshsdk/core
 Create `scripts/generate-wallet.ts`:
 
 ```typescript
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 import { generateMnemonic } from "@meshsdk/core";
 
 // Generate a new mnemonic phrase
@@ -99,13 +99,13 @@ console.log(words.join(" "));
 console.log("");
 
 // Create wallet from mnemonic
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
-  mnemonic: words,
+const wallet = new MeshWallet({
   networkId: 0, // 0 = testnet
-  walletAddressType: AddressType.Base,
+  key: { type: "mnemonic", words },
 });
+await wallet.init();
 
-const address = await wallet.getChangeAddressBech32();
+const address = await wallet.getChangeAddress();
 console.log("Wallet address:");
 console.log(address);
 ```
@@ -154,7 +154,7 @@ import {
   mint,
   validity,
 } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 import type { NativeScript, AssetMetadata } from "@meshsdk/core";
 
 // Load environment variables
@@ -168,16 +168,16 @@ if (!BLOCKFROST_KEY || !MNEMONIC) {
 // Initialize provider and wallet
 const provider = new BlockfrostProvider(BLOCKFROST_KEY);
 
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
-  mnemonic: MNEMONIC.split(" "),
+const wallet = new MeshWallet({
   networkId: 0,
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
+  key: { type: "mnemonic", words: MNEMONIC.split(" ") },
 });
+await wallet.init();
 
-const address = await wallet.getChangeAddressBech32();
-const utxos = await wallet.getUtxosMesh();
+const address = await wallet.getChangeAddress();
+const utxos = await wallet.getUtxos();
 const { pubKeyHash } = deserializeAddress(address);
 
 console.log("Wallet address:", address);
@@ -349,7 +349,7 @@ import {
   mint,
   validity,
 } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 import type { NativeScript } from "@meshsdk/core";
 
 // Configuration
@@ -391,16 +391,16 @@ function createMetadata(
 async function main() {
   // Initialize
   const provider = new BlockfrostProvider(BLOCKFROST_KEY);
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
-    mnemonic: MNEMONIC.split(" "),
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
+    key: { type: "mnemonic", words: MNEMONIC.split(" ") },
   });
+  await wallet.init();
 
-  const address = await wallet.getChangeAddressBech32();
-  const utxos = await wallet.getUtxosMesh();
+  const address = await wallet.getChangeAddress();
+  const utxos = await wallet.getUtxos();
   const { pubKeyHash } = deserializeAddress(address);
 
   console.log("Wallet:", address);

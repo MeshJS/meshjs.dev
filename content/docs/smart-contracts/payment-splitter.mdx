@@ -20,7 +20,7 @@ The Payment Splitter contract distributes funds equally among a predefined list 
 ### Install the Package
 
 ```bash
-npm install @meshsdk/contract @meshsdk/core
+npm install @meshsdk/contract @meshsdk/core @meshsdk/wallet
 ```
 
 ### Initialize the Contract
@@ -202,11 +202,11 @@ console.log("Payout triggered. Transaction hash:", txHash);
 ```typescript
 import { MeshPaymentSplitterContract } from "@meshsdk/contract";
 import { BlockfrostProvider, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 async function paymentSplitterDemo() {
   // Connect wallet
-  const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+  const wallet = await BrowserWallet.enable("eternl");
 
   // Initialize provider
   const provider = new BlockfrostProvider("<Your-API-Key>");

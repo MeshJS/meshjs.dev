@@ -11,7 +11,7 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   description="Implement effective coin selection for Cardano transactions using Mesh SDK's automatic UTXO selection algorithms."
   totalTime="PT8M"
   steps={[
-    { name: "Install Mesh SDK", text: "Run npm install @meshsdk/core to add the Cardano SDK to your project." },
+    { name: "Install Mesh SDK", text: "Run npm install @meshsdk/core @meshsdk/wallet to add the Cardano SDK to your project." },
     { name: "Connect a wallet", text: "Connect the wallet that pays. TxBuilder reads its UTXOs when it builds the transaction." },
     { name: "Build with a payer", text: "Pass the wallet as the payer of TxBuilder's build() method, which selects the inputs, adds change and sets the fee." }
   ]}
@@ -78,17 +78,17 @@ Mesh's `TxBuilder` handles coin selection. Give `build()` a payer, and it select
 ### Quick start
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 ### Basic usage
 
 ```typescript
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 const provider = new BlockfrostProvider("<your-api-key>");
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+const wallet = await BrowserWallet.enable("eternl");
 
 const builder = new TxBuilder({ network: "preprod", provider });
 

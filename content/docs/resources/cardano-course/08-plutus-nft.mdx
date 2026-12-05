@@ -299,23 +299,23 @@ import {
   mPubKeyAddress,
   deserializeAddress,
 } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 import blueprint from "./plutus.json";
 
 const provider = new BlockfrostProvider("YOUR_BLOCKFROST_API_KEY");
 const builder = new TxBuilder({ network: "preprod", provider });
 
 // Initialize wallet
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0,
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: ["your", "mnemonic"],
+  key: { type: "mnemonic", words: ["your", "mnemonic"] },
 });
+await wallet.init();
 
-const utxos = await wallet.getUtxosMesh();
-const walletAddress = await wallet.getChangeAddressBech32();
+const utxos = await wallet.getUtxos();
+const walletAddress = await wallet.getChangeAddress();
 
 // Select a UTXO to parameterize the one-time minting policy
 const paramUtxo = utxos[0];

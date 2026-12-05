@@ -12,7 +12,7 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   totalTime="PT15M"
   steps={[
     { name: "Understand UTXO basics", text: "Learn that UTXOs are discrete unspent outputs that must be fully consumed in transactions." },
-    { name: "Install Mesh SDK", text: "Run npm install @meshsdk/core to add the Cardano SDK." },
+    { name: "Install Mesh SDK", text: "Run npm install @meshsdk/core @meshsdk/wallet to add the Cardano SDK." },
     { name: "Use automatic UTXO selection", text: "Let TxBuilder handle UTXO selection and change calculation automatically." }
   ]}
 />
@@ -123,10 +123,10 @@ Mesh lets you describe intent instead of managing UTXOs manually.
 
 ```typescript
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 const provider = new BlockfrostProvider("<your-api-key>");
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+const wallet = await BrowserWallet.enable("eternl");
 
 const builder = new TxBuilder({ network: "preprod", provider });
 
@@ -191,10 +191,10 @@ const built = await builder.build(
 ## View wallet UTXOs
 
 ```typescript
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
-const utxos = await wallet.getUtxosMesh();
+const wallet = await BrowserWallet.enable("eternl");
+const utxos = await wallet.getUtxos();
 
 utxos.forEach(utxo => {
   console.log(`UTXO: ${utxo.input.txHash}#${utxo.input.outputIndex}`);

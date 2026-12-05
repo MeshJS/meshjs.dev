@@ -91,7 +91,7 @@ Update `package.json` with ES module settings:
 Install the required packages:
 
 ```bash
-npm install tsx @meshsdk/core
+npm install tsx @meshsdk/core @meshsdk/wallet
 ```
 
 - `tsx` - Runs TypeScript files directly without compilation
@@ -109,27 +109,30 @@ import {
   output,
   TxBuilder,
 } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 // Configure the blockchain provider
 const provider = new BlockfrostProvider("YOUR_BLOCKFROST_KEY");
 
 // Initialize wallet with mnemonic
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0, // 0 = testnet, 1 = mainnet
-  walletAddressType: AddressType.Base,
   fetcher: provider,
   submitter: provider,
-  mnemonic: [
-    "your", "twelve", "word", "mnemonic",
-    "phrase", "goes", "here", "replace",
-    "with", "actual", "words", "now",
-  ],
+  key: {
+    type: "mnemonic",
+    words: [
+      "your", "twelve", "word", "mnemonic",
+      "phrase", "goes", "here", "replace",
+      "with", "actual", "words", "now",
+    ],
+  },
 });
+await wallet.init();
 
 // Get wallet info
-const utxos = await wallet.getUtxosMesh();
-const changeAddress = await wallet.getChangeAddressBech32();
+const utxos = await wallet.getUtxos();
+const changeAddress = await wallet.getChangeAddress();
 
 console.log("Wallet address:", changeAddress);
 console.log("UTxO count:", utxos.length);
@@ -189,7 +192,7 @@ import {
   output,
   TxBuilder,
 } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 // Load from environment variables for security
 const BLOCKFROST_KEY = process.env.BLOCKFROST_KEY!;
@@ -203,16 +206,16 @@ if (!BLOCKFROST_KEY || !MNEMONIC) {
 const provider = new BlockfrostProvider(BLOCKFROST_KEY);
 
 async function main() {
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
-    mnemonic: MNEMONIC.split(" "),
+    key: { type: "mnemonic", words: MNEMONIC.split(" ") },
   });
+  await wallet.init();
 
-  const utxos = await wallet.getUtxosMesh();
-  const changeAddress = await wallet.getChangeAddressBech32();
+  const utxos = await wallet.getUtxos();
+  const changeAddress = await wallet.getChangeAddress();
 
   console.log("Wallet address:", changeAddress);
   console.log("Available UTxOs:", utxos.length);
@@ -285,7 +288,7 @@ BLOCKFROST_KEY=your_key MNEMONIC="your twelve word phrase" npm run dev
 **Solution:** Ensure you have the latest `@meshsdk/core` installed:
 
 ```bash
-npm install @meshsdk/core@latest
+npm install @meshsdk/core@latest @meshsdk/wallet@latest
 ```
 
 ## References

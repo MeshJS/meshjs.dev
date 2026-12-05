@@ -80,7 +80,7 @@ export function MintButton() {
     try {
       // Get user wallet info
       const recipientAddress = await wallet.getChangeAddress();
-      const utxos = await wallet.getUtxosMesh();
+      const utxos = await wallet.getUtxos();
 
       // Select UTxOs for the minting fee
       const assetMap = new Map<Unit, Quantity>();
@@ -163,7 +163,7 @@ import {
   resolveScriptHash,
   stringToHex,
 } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 import type { UTxO, AssetMetadata } from "@meshsdk/core";
 
 // Server wallet configuration (never expose in client)
@@ -181,16 +181,16 @@ export async function POST(request: Request) {
   // Initialize provider and application wallet
   const provider = new BlockfrostProvider(BLOCKFROST_KEY);
 
-  const appWallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const appWallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
-    mnemonic: MNEMONIC.split(" "),
+    key: { type: "mnemonic", words: MNEMONIC.split(" ") },
   });
+  await appWallet.init();
 
   // Create forging script from application wallet
-  const appAddress = await appWallet.getChangeAddressBech32();
+  const appAddress = await appWallet.getChangeAddress();
   const forgingScript = ForgeScript.withOneSignature(appAddress);
   const policyId = resolveScriptHash(forgingScript);
 
@@ -243,7 +243,7 @@ Create an API route to add the server signature and submit:
 
 import { NextResponse } from "next/server";
 import { BlockfrostProvider, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 const MNEMONIC = process.env.MINTING_WALLET_MNEMONIC!;
 const BLOCKFROST_KEY = process.env.BLOCKFROST_KEY!;
@@ -257,13 +257,13 @@ export async function POST(request: Request) {
   const provider = new BlockfrostProvider(BLOCKFROST_KEY);
   const builder = new TxBuilder({ network: "preprod", provider });
 
-  const appWallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const appWallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
-    mnemonic: MNEMONIC.split(" "),
+    key: { type: "mnemonic", words: MNEMONIC.split(" ") },
   });
+  await appWallet.init();
 
   // The transaction the build endpoint made, with the user's signature
   const tx = await builder.fromCbor(unsignedTx);
@@ -316,7 +316,7 @@ export function MultiSigMint() {
       // Step 1: Get user wallet info
       setStatus("building");
       const address = await wallet.getChangeAddress();
-      const utxos = await wallet.getUtxosMesh();
+      const utxos = await wallet.getUtxos();
 
       const assetMap = new Map();
       assetMap.set("lovelace", "5000000");

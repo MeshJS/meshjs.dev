@@ -26,7 +26,7 @@ The UTxORPC (U5C) provider connects to Cardano using the <Link href="https://utx
 Install the MeshJS package:
 
 ```bash
-npm install @meshsdk/core
+npm install @meshsdk/core @meshsdk/wallet
 ```
 
 Initialize the provider:
@@ -692,7 +692,7 @@ provider.onTxConfirmed(built.txHash, () => {
 
 ```tsx
 import { output, TxBuilder, U5CProvider } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 async function sendAda() {
   // Initialize provider
@@ -704,13 +704,13 @@ async function sendAda() {
   });
 
   // Initialize wallet
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
-    mnemonic: ["your", "mnemonic", "phrase", "..."],
+    key: { type: "mnemonic", words: ["your", "mnemonic", "phrase", "..."] },
   });
+  await wallet.init();
 
   // Build transaction: the wallet pays, and the builder reads its UTxOs
   const builder = new TxBuilder({ network: "preprod", provider });

@@ -22,7 +22,7 @@ Ogmios is fast, lightweight, and deploys alongside relay nodes to create entry p
 Install the MeshJS package:
 
 ```bash
-npm install @meshsdk/core
+npm install @meshsdk/core @meshsdk/wallet
 ```
 
 Initialize the provider:
@@ -181,7 +181,7 @@ This example shows how to build, evaluate, and submit a smart contract transacti
 
 ```tsx
 import { BlockfrostProvider, OgmiosProvider, output, spend, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 async function interactWithSmartContract() {
   // Use Ogmios for evaluation and submission
@@ -191,16 +191,16 @@ async function interactWithSmartContract() {
   const fetcher = new BlockfrostProvider("<YOUR_API_KEY>");
 
   // Initialize wallet
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: fetcher,
     submitter: ogmios,
-    mnemonic: ["your", "mnemonic", "phrase", "..."],
+    key: { type: "mnemonic", words: ["your", "mnemonic", "phrase", "..."] },
   });
+  await wallet.init();
 
   // Get wallet data
-  const changeAddress = await wallet.getChangeAddressBech32();
+  const changeAddress = await wallet.getChangeAddress();
 
   // Build transaction: the other provider reads, Ogmios evaluates and submits
   const builder = new TxBuilder({

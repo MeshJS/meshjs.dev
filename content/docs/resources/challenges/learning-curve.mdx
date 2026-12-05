@@ -11,8 +11,8 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   description="Begin Cardano dApp development using Mesh SDK's beginner-friendly APIs and progressive learning approach."
   totalTime="PT15M"
   steps={[
-    { name: "Install Mesh SDK", text: "Run npm install @meshsdk/core @meshsdk/react to add the Cardano SDK." },
-    { name: "Connect a wallet", text: "Use MeshCardanoBrowserWallet to connect any Cardano wallet with a single function call." },
+    { name: "Install Mesh SDK", text: "Run npm install @meshsdk/core @meshsdk/wallet @meshsdk/react to add the Cardano SDK." },
+    { name: "Connect a wallet", text: "Use BrowserWallet to connect any Cardano wallet with a single function call." },
     { name: "Build your first transaction", text: "Use TxBuilder to build and submit a simple ADA transfer." }
   ]}
 />
@@ -69,7 +69,7 @@ Mesh provides progressive complexity. Start simple, add advanced features as nee
 ### Quick start
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 ### Connect a wallet
@@ -117,11 +117,11 @@ You say "send 5 ADA to this address." Mesh handles UTXO selection, fee calculati
 | Balance checking | UTXO aggregation |
 
 ```typescript
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
-const address = await wallet.getChangeAddressBech32();
-const utxos = await wallet.getUtxosMesh();
+const wallet = await BrowserWallet.enable("eternl");
+const address = await wallet.getChangeAddress();
+const utxos = await wallet.getUtxos();
 ```
 
 ### Week 2: Native assets
@@ -205,17 +205,17 @@ const built = await builder.build(
 ### Familiar patterns
 
 ```typescript
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 import { BlockfrostProvider } from "@meshsdk/core";
 
 // Similar to ethers.js pattern
 const provider = new BlockfrostProvider("<api-key>");
-const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+const wallet = new MeshWallet({
   networkId: 0,
-  walletAddressType: AddressType.Base,
   fetcher: provider,
-  mnemonic: ["your", "mnemonic", "words", "..."],
+  key: { type: "mnemonic", words: ["your", "mnemonic", "words", "..."] },
 });
+await wallet.init();
 ```
 
 ### Pre-built React components

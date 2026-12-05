@@ -522,11 +522,11 @@ Use the custom provider with Mesh:
 
 ```typescript
 import { output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 import { CustomProvider } from "./providers/custom-provider";
 
 const provider = new CustomProvider("https://your-api.com", "your-api-key");
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+const wallet = await BrowserWallet.enable("eternl");
 
 // The builder reads through your provider, and submits through it too
 const builder = new TxBuilder({ network: "preprod", provider });

@@ -11,9 +11,9 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   description="Configure a fully typed Cardano development environment using Mesh SDK's TypeScript-first architecture."
   totalTime="PT10M"
   steps={[
-    { name: "Install Mesh packages", text: "Run npm install @meshsdk/core to add the fully-typed Cardano SDK to your project." },
+    { name: "Install Mesh packages", text: "Run npm install @meshsdk/core @meshsdk/wallet to add the fully-typed Cardano SDK to your project." },
     { name: "Configure TypeScript", text: "Ensure tsconfig.json has strict mode enabled for maximum type safety benefits." },
-    { name: "Import typed modules", text: "Import TxBuilder from @meshsdk/core and MeshCardanoBrowserWallet from @meshsdk/wallet." },
+    { name: "Import typed modules", text: "Import TxBuilder from @meshsdk/core and BrowserWallet from @meshsdk/wallet." },
     { name: "Use IDE autocompletion", text: "Leverage IntelliSense to explore available methods and required parameters with full type hints." }
   ]}
 />
@@ -44,7 +44,7 @@ Mesh SDK provides complete TypeScript definitions for all Cardano APIs. Catch er
 ## Quick start
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 ### Configure TypeScript
@@ -64,12 +64,12 @@ npm install @meshsdk/core @meshsdk/react
 
 ```typescript
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 import type { BuiltTx, UTxO } from "@meshsdk/core";
 
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
-const utxos: UTxO[] = await wallet.getUtxosMesh();
-const changeAddress: string = await wallet.getChangeAddressBech32();
+const wallet = await BrowserWallet.enable("eternl");
+const utxos: UTxO[] = await wallet.getUtxos();
+const changeAddress: string = await wallet.getChangeAddress();
 
 const provider = new BlockfrostProvider("<your-api-key>");
 const builder = new TxBuilder({ network: "preprod", provider });
@@ -103,12 +103,12 @@ const signedTx: string | undefined = built.signedTx; // set once every key has s
 
 ```typescript
 import { output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 import type { UTxO } from "@meshsdk/core";
 
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
-const utxos: UTxO[] = await wallet.getUtxosMesh();
-const changeAddress: string = await wallet.getChangeAddressBech32();
+const wallet = await BrowserWallet.enable("eternl");
+const utxos: UTxO[] = await wallet.getUtxos();
+const changeAddress: string = await wallet.getChangeAddress();
 
 const builder = new TxBuilder({ network: "preprod", provider });
 
@@ -133,16 +133,16 @@ const unsignedTx: string = built.tx;
 ### Wallet APIs
 
 ```typescript
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 import type { UTxO, Asset } from "@meshsdk/core";
 
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+const wallet = await BrowserWallet.enable("eternl");
 
 // Typed return values
-const address: string = await wallet.getChangeAddressBech32();
+const address: string = await wallet.getChangeAddress();
 const networkId: number = await wallet.getNetworkId();
-const utxos: UTxO[] = await wallet.getUtxosMesh();
-const balance: Asset[] = await wallet.getBalanceMesh();
+const utxos: UTxO[] = await wallet.getUtxos();
+const balance: Asset[] = await wallet.getBalance();
 
 // UTxO type includes all fields
 utxos.forEach(utxo => {

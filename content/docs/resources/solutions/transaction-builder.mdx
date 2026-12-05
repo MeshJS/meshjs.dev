@@ -11,7 +11,7 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
   description="Create and submit Cardano transactions with automatic UTXO selection, fee calculation, and change handling."
   totalTime="PT5M"
   steps={[
-    { name: "Install Mesh core", text: "Run npm install @meshsdk/core to add transaction building capabilities." },
+    { name: "Install Mesh core", text: "Run npm install @meshsdk/core @meshsdk/wallet to add transaction building capabilities." },
     { name: "Configure a provider", text: "Set up Blockfrost or another provider to fetch UTXOs and submit transactions." },
     { name: "Create TxBuilder", text: "Initialize TxBuilder with your network and provider." },
     { name: "Build and submit", text: "Pass your outputs and a payer to build(), then sign and submit." }
@@ -44,17 +44,17 @@ TxBuilder simplifies Cardano transaction construction. Specify outputs, and Mesh
 ## Quick start
 
 ```bash
-npm install @meshsdk/core @meshsdk/react
+npm install @meshsdk/core @meshsdk/wallet @meshsdk/react
 ```
 
 ### Basic transaction
 
 ```typescript
 import { BlockfrostProvider, output, TxBuilder } from "@meshsdk/core";
-import { MeshCardanoBrowserWallet } from "@meshsdk/wallet";
+import { BrowserWallet } from "@meshsdk/wallet";
 
 const provider = new BlockfrostProvider("<your-api-key>");
-const wallet = await MeshCardanoBrowserWallet.enable("eternl");
+const wallet = await BrowserWallet.enable("eternl");
 
 const builder = new TxBuilder({ network: "preprod", provider });
 

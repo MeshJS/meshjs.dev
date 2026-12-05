@@ -27,7 +27,7 @@ import Link from "fumadocs-core/link";
 Install the MeshJS package:
 
 ```bash
-npm install @meshsdk/core
+npm install @meshsdk/core @meshsdk/wallet
 ```
 
 Start a Yaci devnet using Docker:
@@ -737,7 +737,7 @@ console.log("Address topped up!");
 
 ```tsx
 import { customNetwork, output, TxBuilder, YaciProvider } from "@meshsdk/core";
-import { MeshCardanoHeadlessWallet, AddressType } from "@meshsdk/wallet";
+import { MeshWallet } from "@meshsdk/wallet";
 
 async function developWithYaci() {
   // Initialize provider with admin access
@@ -751,15 +751,15 @@ async function developWithYaci() {
   console.log(`Devnet running on magic: ${devnetInfo.protocolMagic}`);
 
   // Initialize wallet
-  const wallet = await MeshCardanoHeadlessWallet.fromMnemonic({
+  const wallet = new MeshWallet({
     networkId: 0,
-    walletAddressType: AddressType.Base,
     fetcher: provider,
     submitter: provider,
-    mnemonic: ["your", "mnemonic", "phrase", "..."],
+    key: { type: "mnemonic", words: ["your", "mnemonic", "phrase", "..."] },
   });
+  await wallet.init();
 
-  const address = await wallet.getChangeAddressBech32();
+  const address = await wallet.getChangeAddress();
 
   // Fund the wallet
   await provider.addressTopup(address, "1000000000"); // 1000 ADA
@@ -769,7 +769,7 @@ async function developWithYaci() {
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
   // Get wallet data
-  const utxos = await wallet.getUtxosMesh();
+  const utxos = await wallet.getUtxos();
   console.log(`Wallet has ${utxos.length} UTxOs`);
 
   // Build transaction on the devnet's clock: systemStart from its Shelley genesis

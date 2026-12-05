@@ -227,7 +227,7 @@ async function depositFunds(
   const provider = new KoiosProvider("preprod");
   const { wallet } = useWallet();
 
-  const ownerAddress = (await wallet.getUsedAddressesBech32())[0];
+  const ownerAddress = (await wallet.getUsedAddresses())[0];
 
   // Calculate lock time
   const lockUntilMs = Date.now() + lockDurationMinutes * 60 * 1000;
@@ -300,7 +300,7 @@ async function withdrawFunds(depositTxHash: string) {
     throw new Error(`Cannot withdraw yet. Unlocks in ${Math.ceil((lockUntilMs - now) / 60000)} minutes`);
   }
 
-  const changeAddress = await wallet.getChangeAddressBech32();
+  const changeAddress = await wallet.getChangeAddress();
   const { pubKeyHash } = deserializeAddress(changeAddress);
 
   const builder = new TxBuilder({ network: "preprod", provider });

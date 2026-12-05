@@ -118,7 +118,7 @@ async function listNFT(
   const provider = new KoiosProvider("preprod");
   const { wallet } = useWallet();
 
-  const sellerAddress = (await wallet.getUsedAddressesBech32())[0];
+  const sellerAddress = (await wallet.getUsedAddresses())[0];
 
   // Create the listing datum
   const datum = createListingDatum(
@@ -202,7 +202,7 @@ async function cancelListing(
   const provider = new KoiosProvider("preprod");
   const { wallet } = useWallet();
 
-  const sellerAddress = (await wallet.getUsedAddressesBech32())[0];
+  const sellerAddress = (await wallet.getUsedAddresses())[0];
 
   // Recreate the original datum
   const datum = createListingDatum(
@@ -260,7 +260,7 @@ async function purchaseNFT(
   const provider = new KoiosProvider("preprod");
   const { wallet } = useWallet();
 
-  const buyerAddress = (await wallet.getUsedAddressesBech32())[0];
+  const buyerAddress = (await wallet.getUsedAddresses())[0];
 
   // Reconstruct the listing datum
   const datum = createListingDatum(
@@ -320,7 +320,7 @@ async function updateListingPrice(
   const provider = new KoiosProvider("preprod");
   const { wallet } = useWallet();
 
-  const sellerAddress = (await wallet.getUsedAddressesBech32())[0];
+  const sellerAddress = (await wallet.getUsedAddresses())[0];
 
   // Current listing datum
   const currentDatum = createListingDatum(
