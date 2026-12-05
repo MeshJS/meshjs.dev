@@ -1,6 +1,7 @@
 import { source } from '@/lib/source';
 import { SECTION_ORDER, sectionOf, sectionTitle } from '@/lib/sections';
 import { BASE_URL, isLegacyPage, markdownUrl } from '@/lib/get-llm-text';
+import { V2_MARKDOWN_URL } from '@/lib/v2-content';
 
 export type IndexedPage = {
   title: string;
@@ -119,6 +120,7 @@ export function getLLMIndex(): string {
     '',
     '## Start here',
     '',
+    `- [Mesh 2.0: what's new](${V2_MARKDOWN_URL}): TxBuilder as the standard API, typed errors, transaction plans, the local test ledger, and how to upgrade from 1.x`,
     ...START_HERE.map((path) => byPath.get(path)).filter((p): p is IndexedPage => !!p).map(line),
     '',
     '## Agent resources',

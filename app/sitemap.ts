@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { source } from '@/lib/source';
 import { getContentDate } from '@/lib/content-dates';
+import { V2_UPDATED, V2_URL } from '@/lib/v2-content';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://meshjs.dev';
@@ -47,6 +48,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: getContentDate('app/(home)/page.mdx'),
       changeFrequency: 'daily',
       priority: 1.0,
+    },
+    {
+      // Not a docs file: dated by hand in lib/v2-content.ts, which holds its copy.
+      url: V2_URL,
+      lastModified: new Date(`${V2_UPDATED}T00:00:00Z`),
+      changeFrequency: 'monthly',
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/guides`,
