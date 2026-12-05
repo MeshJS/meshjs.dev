@@ -3,9 +3,9 @@ title: "Transaction Basics"
 description: "Build, sign and submit a Cardano transaction with TxBuilder: payer, outputs, metadata and required signers."
 ---
 
-## Overview
+To build a Cardano transaction with Mesh, give a list of parts, such as `output(...)`, and a payer to `builder.build()`, then call `sign()` and `submit()` on the `BuiltTx` it returns. The builder selects inputs, adds change and sets the fee. For scripts it also adds collateral and execution units, so you set none of them.
 
-A transaction is a list of parts, such as `output(...)`. Give the list and a payer to `builder.build()` and you get a `BuiltTx` to sign and submit. The builder selects inputs, adds change and sets the fee. For scripts it also adds collateral and execution units, so you set none of them.
+## Names used in the examples
 
 Examples use these names, which your application defines:
 

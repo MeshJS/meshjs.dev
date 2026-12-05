@@ -4,10 +4,9 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Page Not Found',
   description: 'The page you are looking for does not exist.',
-  robots: {
-    index: false,
-    follow: true,
-  },
+  // Next already emits <meta name="robots" content="noindex"> on every 404.
+  // null clears the root layout's index/follow so that is the only one.
+  robots: null,
 };
 
 export default function NotFound() {

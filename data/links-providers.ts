@@ -21,6 +21,13 @@ export const metaBlockfrost = {
   thumbnail: "/providers/blockfrost.png",
 };
 
+export const metaMaestro = {
+  title: "Maestro Provider",
+  link: "/providers/maestro",
+  desc: "Cardano blockchain indexer and transaction submission with script evaluation through the Maestro API",
+  thumbnail: "/providers/maestro.png",
+};
+
 export const metaU5c = {
   title: "UTxORPC Provider",
   link: "/providers/utxorpc",
@@ -97,6 +104,7 @@ export const linksProviders = [
   metaHydraProvider,
   metaIagonInsight,
   metaKoios,
+  metaMaestro,
   metaNexus,
   metaOgmios,
   metaU5c,
@@ -110,7 +118,7 @@ export const linksProviders = [
 
 export const metaProviders = {
   title: "Providers",
-  desc: "Connect to Cardano via Blockfrost, Koios, Nexus, Ogmios, or UTxO RPC, and to Bitcoin via Blockstream, with a unified API.",
+  desc: "Connect to Cardano via Blockfrost, Koios, Maestro, Nexus, Ogmios, or UTxO RPC, and to Bitcoin via Blockstream, with a unified API.",
   link: "/providers",
   icon: CloudIcon,
   items: linksProviders,

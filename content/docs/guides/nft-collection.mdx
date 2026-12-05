@@ -22,7 +22,9 @@ import Link from "fumadocs-core/link";
 
 <Youtube id="KewdzkAqsvw" />
 
-## Overview
+To mint an NFT collection on Cardano with Mesh, define a native script as the minting policy, attach CIP-25 metadata to each asset, and mint them with a `mint.native(...)` part in `TxBuilder`. Native assets need no smart contract, so the policy script is all you write.
+
+## What will you build?
 
 In this guide, you mint an NFT collection on Cardano using native scripts. Cardano's [native multi-asset](https://developers.cardano.org/docs/native-tokens/) system allows minting tokens without smart contracts, making them simpler and cheaper to create. Token metadata follows the [CIP-25](https://cips.cardano.org/cip/CIP-0025) standard.
 
@@ -48,7 +50,7 @@ In this guide, you mint an NFT collection on Cardano using native scripts. Carda
 
 45 minutes
 
-## Quick Start
+## What is the fastest way to start?
 
 If you want to start with a working example:
 
@@ -60,7 +62,7 @@ bun install
 
 Add your credentials to `.env` and run `bun run index.ts`.
 
-## Step-by-Step Guide
+## How do I mint the collection step by step?
 
 ### Step 1: Set up the project
 

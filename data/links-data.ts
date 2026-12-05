@@ -21,24 +21,12 @@ export const metaDataValue = {
   desc: "Manipulate Value Easily",
   link: "/apis/data/value",
 };
-export const metaDataCbor = {
-  title: "CBOR Data",
-  desc: "Parse and manipulate data with CBOR",
-  link: "/apis/data/cbor",
-};
-export const metaDataUtils = {
-  title: "Advance Utility for Data",
-  desc: "Making data manipulation easier with Mesh",
-  link: "/apis/data/utils",
-};
 
 export const linksData = [
   metaOverview,
   metaDataMesh,
   metaDataJson,
   metaDataValue,
-  // metaDataCbor, // todo
-  // metaDataUtils, // todo
 ];
 
 export const metaData = {

@@ -1,11 +1,13 @@
 ---
 title: "Blockfrost Provider"
-description: "Connect to Cardano blockchain data through Blockfrost's high-performance API infrastructure."
+description: "Use BlockfrostProvider from @meshsdk/core to fetch Cardano UTxOs, assets and protocol parameters, evaluate scripts and submit transactions."
 ---
 
 import Link from "fumadocs-core/link";
 
-## Overview
+To use Blockfrost with Mesh, create a `BlockfrostProvider` from `@meshsdk/core` with your Blockfrost project ID (API key), then pass it to `TxBuilder` or a wallet, or call its fetch methods directly. Blockfrost keys are per network: the provider reads the network from the key's prefix (`mainnet`, `preprod` or `preview`), so a Preprod key talks to Preprod.
+
+## What is the Blockfrost provider?
 
 <Link href="https://blockfrost.io/">Blockfrost</Link> provides instant access to Cardano blockchain data through a reliable REST API. Use the Blockfrost provider to fetch UTXOs, submit transactions, query account information, and more, without running your own node.
 
@@ -14,7 +16,7 @@ import Link from "fumadocs-core/link";
 - Rapid prototyping without infrastructure setup
 - Applications requiring high availability and low latency
 
-## Quick Start
+## How do I connect to Blockfrost?
 
 ```tsx
 import { BlockfrostProvider } from "@meshsdk/core";
@@ -30,7 +32,7 @@ const utxos = await provider.fetchAddressUTxOs(
 
 Get your free API key at [blockfrost.io](https://blockfrost.io).
 
-## Configuration Options
+## What options does BlockfrostProvider take?
 
 | Option | Type | Description |
 |--------|------|-------------|

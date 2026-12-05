@@ -177,7 +177,7 @@ export default function WalletConnect() {
 
   const handleConnect = async () => {
     try {
-      await connect("nami");
+      await connect("eternl");
     } catch (err) {
       console.error("Connection failed:", err);
     }
@@ -191,7 +191,7 @@ export default function WalletConnect() {
         </div>
       )}
       {!connected && (
-        <button onClick={handleConnect}>Connect Nami</button>
+        <button onClick={handleConnect}>Connect Eternl</button>
       )}
     </div>
   );
@@ -210,7 +210,7 @@ Returns an array of wallet objects:
 
 ```tsx
 type Wallet = {
-  name: string;      // Wallet identifier (e.g., "nami", "eternl")
+  name: string;      // Wallet identifier (e.g., "eternl", "lace")
   icon: string;      // Base64 or URL of wallet icon
   version: string;   // Wallet version
 };

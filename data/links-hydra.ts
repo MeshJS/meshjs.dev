@@ -1,10 +1,5 @@
 import { metaHydraProvider } from "./links-providers";
 
-export const metaHydraGettingStarted = {
-  title: "Getting Started",
-  desc: "Setting up your system to work with Hydra",
-  link: "/hydra/getting-started",
-};
 export const metaHydraTutorial = {
   title: "End-to-end Hydra Tutorial",
   desc: "Open a layer 2 state channel between two participants, build transactions, and close the Hydra head",
@@ -17,7 +12,6 @@ export const metaHydraInstance = {
   link: "/hydra/instance",
 };
 export const linksHydra = [
-  // metaHydraGettingStarted,
   metaHydraInstance,
   metaHydraProvider,
   metaHydraTutorial,

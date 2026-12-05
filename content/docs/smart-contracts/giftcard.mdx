@@ -207,7 +207,7 @@ async function giftcardDemo() {
   await new Promise((resolve) => setTimeout(resolve, 60000));
 
   // Step 2: Recipient redeems (switch wallet in production)
-  const recipientWallet = await MeshCardanoBrowserWallet.enable("nami");
+  const recipientWallet = await MeshCardanoBrowserWallet.enable("lace");
 
   const recipientContract = new MeshGiftCardContract({
     builder, // the same builder serves the recipient
