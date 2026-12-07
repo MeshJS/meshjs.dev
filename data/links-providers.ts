@@ -17,7 +17,7 @@ export const metaNexus = {
 export const metaBlockfrost = {
   title: "Blockfrost Provider",
   link: "/providers/blockfrost",
-  desc: "Featuring over 100 APIs tailored for easy access to Cardano blockchain",
+  desc: "The Blockfrost REST API for Cardano, hosted by Demeter or run on your own node",
   thumbnail: "/providers/blockfrost.png",
 };
 
@@ -118,7 +118,7 @@ export const linksProviders = [
 
 export const metaProviders = {
   title: "Providers",
-  desc: "Connect to Cardano via Blockfrost, Koios, Maestro, Nexus, Ogmios, or UTxO RPC, and to Bitcoin via Blockstream, with a unified API.",
+  desc: "Connect to Cardano via the Blockfrost API on Demeter, Koios, Maestro, Nexus, Ogmios, or UTxO RPC, and to Bitcoin via Blockstream, with a unified API.",
   link: "/providers",
   icon: CloudIcon,
   items: linksProviders,

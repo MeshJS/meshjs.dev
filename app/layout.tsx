@@ -69,6 +69,7 @@ export const metadata: Metadata = {
     'aiken off-chain',
     'lucid alternative',
     'blockfrost',
+    'demeter',
     'koios',
     'cardano native tokens',
     'ada wallet integration',
