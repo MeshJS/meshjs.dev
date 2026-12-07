@@ -152,7 +152,9 @@ export type Comparison = {
 
 export const v2SetupSnippet = `import { BlockfrostProvider, MeshWallet } from "@meshsdk/core";
 
-const provider = new BlockfrostProvider("<YOUR_API_KEY>");
+const provider = new BlockfrostProvider(
+  "https://<YOUR_DEMETER_API_KEY>.cardano-preprod.blockfrost-m1.dmtr.host/api/v0",
+);
 const wallet = new MeshWallet({
   networkId: 0,
   fetcher: provider,
