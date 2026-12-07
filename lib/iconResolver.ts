@@ -24,16 +24,16 @@ export function iconResolver(iconName?: string | null, className: string = ""): 
   }
 
   const invertClass = invertIcons.includes(iconName) ? "invert dark:invert-0" : "";
+  // Default to 16px unless the caller sizes the icon; classes instead of an inline style.
+  const sizeClass = /(^|\s)(size|w|h)-/.test(className) ? "" : "size-4";
 
   return createElement('img', {
     src: `/${iconName}`,
     key: `${iconName}`,
     alt: `${iconName} icon`,
-    className: `${className} ${invertClass}`,
-    style: {
-      width: className?.match(/w-(\d+)/) ? undefined : "16px",
-      height: className?.match(/h-(\d+)/) ? undefined : "16px",
-      objectFit: "contain",
-    },
+    // Lazy so React doesn't preload every icon in <head>, ahead of the page's CSS.
+    loading: "lazy",
+    decoding: "async",
+    className: [sizeClass, "object-contain", className, invertClass].filter(Boolean).join(" "),
   });
 }

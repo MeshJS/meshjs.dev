@@ -81,7 +81,7 @@ export const metaScalusEmulator = {
   title: "Scalus Emulator",
   link: "/providers/scalus-emulator",
   desc: "A Scalus-based emulator for testing and validation.",
-  icon: "icons/scalus-logo-vertical-dark.png",
+  icon: "icons/scalus-logo-vertical-dark.webp",
   thumbnail: "/logo-mesh/mesh.png",
 };
 
