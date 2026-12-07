@@ -1,5 +1,5 @@
 {
   "title": "Aiken",
-  "icon": "icons/aiken.png",
+  "icon": "icons/aiken.webp",
   "pages": ["getting-started", "first-script", "transactions"]
 }

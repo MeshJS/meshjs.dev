@@ -30,5 +30,5 @@ export const metaYaci = {
   desc: "Spin up a local Cardano devnet for testing smart contracts and transactions.",
   link: "/yaci",
   items: linksYaci,
-  icon: "providers/yaci.png",
+  icon: "icons/yaci.webp",
 };

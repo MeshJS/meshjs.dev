@@ -1,5 +1,5 @@
 {
   "title": "Yaci",
-  "icon": "icons/yaci.png",
+  "icon": "icons/yaci.webp",
   "pages": ["getting-started", "transactions"]
 }

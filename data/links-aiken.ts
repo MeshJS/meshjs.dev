@@ -37,5 +37,5 @@ export const metaAiken = {
   desc: "Write Cardano smart contracts in Aiken and build off-chain code with Mesh SDK.",
   link: "/aiken",
   items: linksAiken,
-  icon: "icons/aiken.png",
+  icon: "icons/aiken.webp",
 };
