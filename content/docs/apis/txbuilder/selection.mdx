@@ -1,0 +1,326 @@
+---
+title: "Selection and Change"
+description: "Choose which UTxOs pay and which are collateral, divide the change, and pay from UTxOs that scripts lock."
+---
+
+## Overview
+
+The builder selects [UTxOs](/apis/txbuilder/utxos) of the payer that cover what the parts leave unpaid, and returns what is left as change to the payer's change address. An ordinary payment needs nothing from this page. Use it to keep UTxOs back, to choose inputs or [collateral](/resources/glossary#collateral) by your own rule, to shape the change, or to pay from a multisig or a Plutus script.
+
+| To | Use |
+|----|-----|
+| keep a UTxO out, or take it last | [`canSelect`](#keep-utxos-out-or-for-last) |
+| choose the inputs | [`coinSelection`](#choose-the-inputs) |
+| choose the collateral | [`collateralSelection`](#choose-the-collateral) |
+| withdraw rewards only when the payer needs them | [`when: "needed"`](#withdraw-rewards-only-when-needed) |
+| pay from a multisig or a Plutus script | [`spend.*` parts in the payer's `utxos`](#pay-from-utxos-that-scripts-lock) |
+| put all the change in one output, with a [datum](/resources/glossary#datum) | [`change: true`](#put-all-the-change-in-one-output) |
+| divide the change | [`changeSelection`](#divide-the-change) |
+
+They work in `build()` and in the steps of a [plan](/apis/txbuilder/plans). [Use Them in a Plan](#use-them-in-a-plan) says what differs there. Examples use `builder`, `provider`, `wallet` and `recipient` from [Transaction Basics](/apis/txbuilder/basics), and these names, which your application defines:
+
+- `reserved` - a `Set` of the UTxOs you keep for later, each as `<txHash>#<outputIndex>`
+- `rewardAddress` - your stake address
+- `script`, `scriptUtxo` - a Plutus script, `{ code, version }`, and an output locked at it
+- `vaultAddress`, `vaultScript` - the address of a [native script](/resources/glossary#native-script), here a multisig, and the script
+- `partnerWallet` - the wallet that holds the other key of that multisig
+- `savingsAddress`, `savingsScript` - the address of a Plutus script that locks savings of yours, and the script
+- `redeemer` - the data you give that script when you spend, as `{ data }`: see [Spend from a Script](/apis/txbuilder/smart-contracts#spend-from-a-script)
+
+## Keep UTxOs Out, or for Last
+
+`canSelect` is asked about each of the payer's UTxOs that could be selected: once for `"payment"`, and once for `"collateral"` when the transaction may need some. It answers `true`, `false` or `"last"`. The builder first tries without the UTxOs that `canSelect` answers `"last"` for. It takes them only when the transaction cannot be made without them.
+
+```tsx
+import { output } from "@meshsdk/core";
+
+const built = await builder.build(
+  output({ address: recipient, value: { lovelace: 5_000_000n } }),
+  {
+    payer: wallet,
+    canSelect: (utxo, use) => {
+      if (utxo.script || utxo.datum) return false; // never
+      if (use === "collateral") return true;
+      return reserved.has(`${utxo.txHash}#${utxo.outputIndex}`) ? "last" : true;
+    },
+  },
+);
+```
+
+## Choose the Inputs
+
+By default the builder takes each token the transaction needs from the UTxOs that hold the most of it. Then it takes lovelace, the largest UTxO first. UTxOs with tokens or a reference script come after the plain ones. `coinSelection` replaces this rule. It is called with one object while something is missing, and returns the candidates to add.
+
+```tsx
+import { output } from "@meshsdk/core";
+
+const built = await builder.build(
+  output({ address: recipient, value: { lovelace: 5_000_000n } }),
+  {
+    payer: wallet,
+    // smallest first: spends many small UTxOs, for a higher fee
+    coinSelection: ({ need, candidates }) => {
+      const left = { ...need }; // still missing: lovelace, and tokens by unit
+      const smallestFirst = [...candidates].sort((a, b) =>
+        a.value.lovelace < b.value.lovelace ? -1 : 1,
+      );
+      return smallestFirst.filter((utxo) => {
+        const helps = Object.keys(left).some(
+          (unit) => left[unit]! > 0n && utxo.value[unit],
+        );
+        if (helps) for (const unit in left) left[unit]! -= utxo.value[unit] ?? 0n;
+        return helps;
+      });
+    },
+  },
+);
+```
+
+More than the need is fine. When the function returns less, it is called again. An empty list is `INSUFFICIENT_FUNDS`. The builder may call it any number of times, so keep no state in it, and do not make it `async`. Its object holds:
+
+| Member | What it is |
+|--------|------------|
+| `need` | what is missing: `lovelace` always, and each token that is short, by its unit |
+| `reason` | `"payment"`: the outputs, the deposits or the fee are not covered. `"change"`: they are covered, but the change has less lovelace than its outputs take, those that `changeSelection` creates among them. `"input"`: nothing is missing, but a transaction must spend at least one input |
+| `candidates` | the UTxOs that may be selected and are not yet |
+| `last` | those of the candidates that `canSelect` answered `"last"` for. Empty until they are needed |
+| `selected` | the inputs selected so far |
+| `inputs`, `outputs` | the UTxOs that the parts spend, and the outputs they make |
+| `price(added?)` | the transaction with these candidates added: `{ enough, fits, need, change, fee, size }` |
+| `round`, `fee` | the number of this round, from 0, and the fee it counts with: see [When Each Function Is Called](#when-each-function-is-called) |
+| `feeIsEstimate` | `true` while a script is not evaluated yet: the fee is then a guess, often too high |
+| `params` | the protocol parameters |
+
+`price` tells whether a set is enough and whether the transaction fits, so your rule does not work out fees or sizes. Each call assembles a transaction: ask about a few sets, not about every candidate.
+
+To use one rule in every build, give it to the builder, with a name if you like. A build may name another, or `null` for the built-in rule.
+
+```tsx
+import { TxBuilder } from "@meshsdk/core";
+import type { CoinSelector, Utxo } from "@meshsdk/core";
+
+const oneUtxo: CoinSelector = {
+  name: "one-utxo", // one UTxO that pays by itself, else the largest first
+  selectInputs: ({ need, candidates, price }) => {
+    // a token that is short comes first, then lovelace
+    const unit =
+      Object.keys(need).find((key) => key !== "lovelace") ?? "lovelace";
+    const amount = (utxo: Utxo) => utxo.value[unit] ?? 0n;
+    const holders = candidates
+      .filter((utxo) => amount(utxo) > 0n)
+      .sort((a, b) => (amount(a) < amount(b) ? -1 : 1));
+    const single = holders
+      .filter((utxo) => amount(utxo) >= need[unit]!)
+      .slice(0, 5) // the five smallest that could do
+      .find((utxo) => price([utxo]).enough);
+    // called again while the largest is not enough
+    return single ? [single] : holders.slice(-1);
+  },
+};
+const custom = new TxBuilder({
+  network: "preprod",
+  provider,
+  coinSelection: oneUtxo,
+});
+```
+
+> **Note:** An earlier release called the function with three arguments, `(need, candidates, context)`. Now everything comes in one object: write `({ need, candidates }) => ...`. A function that declares more than one argument is `INVALID_OPTION`.
+
+## Choose the Collateral
+
+A transaction that runs a Plutus script needs collateral: ada the network takes if the script fails. By default the builder takes the smallest UTxO without tokens that covers it and leaves enough for an output that returns the rest. `collateralSelection` replaces this rule. It gets `need` (`need.lovelace` is what is still missing), the `candidates` and the transaction's `inputs`. It returns the candidates to use as collateral, or `null` for the built-in rule.
+
+```tsx
+import { mConStr0, spend } from "@meshsdk/core";
+
+const built = await builder.build(
+  spend.plutus({ utxo: scriptUtxo, script, redeemer: { data: mConStr0([]) } }),
+  {
+    payer: wallet,
+    // a UTxO this transaction does not spend, so that the next one can use it too
+    collateralSelection: ({ candidates, inputs }) => {
+      const spare = candidates.filter((utxo) => !inputs.includes(utxo));
+      return spare.length > 0 ? spare.slice(0, 1) : null; // or the built-in rule
+    },
+  },
+);
+```
+
+- One UTxO may be both an input and collateral, so the inputs are among the candidates.
+- What the collateral holds over the need comes back, unless it is too little for an output, about 1 ada.
+- When the function returns less than the need, it is called again. An empty list is `INSUFFICIENT_COLLATERAL`.
+- A transaction takes at most `maxCollateralInputs`, 3 today.
+- The builder calls the function again for new inputs and for a new fee, so keep no state in it, and do not make it `async`.
+
+To name the collateral yourself, add a `collateral` part: see [UTxOs and Inputs](/apis/txbuilder/utxos#choose-the-collateral).
+
+## When Each Function Is Called
+
+The fee depends on what is in the transaction, and what is in it depends on the fee. So the builder works in rounds, until nothing is missing. In each round it calls the functions that have something to do:
+
+| Function | Called when |
+|----------|-------------|
+| `coinSelection` | the inputs do not cover the outputs, the deposits and the fee, or the change is too small for an output, or there is no input yet |
+| `collateralSelection` | the transaction runs a Plutus script, and your `collateral` parts do not cover what the fee asks for. The inputs are selected and the scripts evaluated by then |
+| `changeSelection` | the transaction leaves change |
+
+None of them calls another by itself. Only `price()` does: to price a set, the builder calls `changeSelection` and `collateralSelection` for it.
+
+One can still lead to another. An input that a Plutus script locks makes the transaction need collateral. Collateral makes the transaction larger, so the fee rises, and `coinSelection` is called again when the inputs no longer cover it.
+
+This always ends, but a later call may get a lower fee or fewer inputs. The builder starts again from round 0 once a script is evaluated, and when it takes UTxOs answered `"last"`, takes rewards or keeps a UTxO for collateral. It keeps one when `collateralSelection` returns an empty list because the inputs took every UTxO it accepts.
+
+## Withdraw Rewards Only When Needed
+
+The builder adds a withdrawal with `when: "needed"` only when the transaction cannot be made without the rewards. That is so when the payer's UTxOs do not cover it, or when so many of them are needed that they do not fit in one transaction. The rewards then come back with the change.
+
+```tsx
+import { output, withdrawal } from "@meshsdk/core";
+
+const built = await builder.build(
+  [
+    output({ address: recipient, value: { lovelace: 50_000_000n } }),
+    withdrawal.pubKey({ rewardAddress, amount: "all", when: "needed" }),
+  ],
+  { payer: wallet },
+);
+```
+
+- Several are tried one after another, in the order of the parts, and before the UTxOs that `canSelect` answers `"last"` for. When the rewards are not enough, those UTxOs are tried without the rewards first. To withdraw in any case, leave `when` out.
+- Only a key's withdrawal has `when`. One of a script runs the script, so it is never left out.
+- The ledger lets a key withdraw only once its vote is delegated, which the builder does not check: see [Delegation](/apis/txbuilder/certificates#delegation).
+
+## Pay from UTxOs That Scripts Lock
+
+The builder selects the UTxOs that a key locks, since a signature spends them. To let it select one that a script locks, put the part that spends it in the payer's `utxos` in place of the UTxO. `builder.readPayer()` reads the UTxOs of an address or a wallet and returns `{ changeAddress, utxos }`. Here a multisig pays by itself, its fee too:
+
+```tsx
+import { output, spend } from "@meshsdk/core";
+
+const vault = await builder.readPayer(vaultAddress);
+const built = await builder.build(
+  output({ address: recipient, value: { lovelace: 8_000_000n } }),
+  {
+    payer: {
+      changeAddress: vaultAddress, // the change stays in the vault
+      utxos: vault.utxos.map((utxo) =>
+        spend.native({ utxo, script: vaultScript }),
+      ),
+    },
+  },
+);
+// a list of UTxOs signs nothing by itself: name the signers
+await built.sign({ signers: [wallet, partnerWallet] });
+```
+
+UTxOs of several kinds go into one list. Here a script that locks savings of yours helps only when your wallet does not cover the payment:
+
+```tsx
+import { output, spend } from "@meshsdk/core";
+
+const own = await builder.readPayer(wallet);
+const savings = await builder.readPayer(savingsAddress);
+const built = await builder.build(
+  output({ address: recipient, value: { lovelace: 500_000_000n } }),
+  {
+    payer: {
+      changeAddress: own.changeAddress,
+      utxos: [
+        ...own.utxos,
+        ...savings.utxos.map((utxo) =>
+          spend.plutus({ utxo, script: savingsScript, redeemer }),
+        ),
+      ],
+    },
+  },
+);
+await built.sign({ signers: wallet });
+```
+
+- Change: one list is one purse. All that is left goes to `changeAddress`, also what is left of a script's UTxO. So put in only UTxOs of one owner, or divide the change with [`changeSelection`](#divide-the-change).
+- Order: the built-in rule takes what keys lock, then what native scripts lock, then what Plutus scripts lock. `coinSelection` gets them all as candidates. Rewards with `when: "needed"` come after all of these: to try them before a script's UTxOs, let `canSelect` answer `"last"` for those.
+- Collateral: a Plutus script runs, and needs collateral, only when a UTxO it locks is selected. Collateral must come from UTxOs that keys lock: a payer without one needs a `collateral` part.
+- Time locks: a UTxO is left out when the transaction's validity interval does not meet the time lock of its native script. Give a [`validity`](/apis/txbuilder/time) part that does: `from` for a script with `type: "after"`, `until` for one with `type: "before"`.
+- Reference scripts: `script` may name an output that holds it, as in [Deploy and Use a Reference Script](/apis/txbuilder/smart-contracts#deploy-and-use-a-reference-script).
+- Left out: a script's UTxO given without its part is never selected. `INSUFFICIENT_FUNDS` counts what was left out and why: see [Why a UTxO Was Not Selected](/apis/txbuilder/errors#why-a-utxo-was-not-selected).
+
+When the change goes to a Plutus script, give it the datum the script reads, as in the next section. A Plutus V1 or V2 script can never spend an output without a datum, so the builder refuses such change when a part names the script (`INVALID_OPTION`).
+
+## Put All the Change in One Output
+
+An output with `change: true` takes all the change on top of the value it states. A transaction has at most one. Its datum may be a function of what the output holds in the end, for a contract that records its balance. Here a script pays 5 ada out and keeps the rest:
+
+```tsx
+import { mConStr0, output, spend } from "@meshsdk/core";
+
+const built = await builder.build(
+  [
+    spend.plutus({ utxo: scriptUtxo, script, redeemer: { data: mConStr0([]) } }),
+    output({ address: recipient, value: { lovelace: 5_000_000n } }),
+    output({
+      address: builder.scriptAddress(script),
+      value: {},
+      change: true, // all that is left, less the fee
+      datum: ({ value }) => ({
+        type: "inline",
+        data: mConStr0([value.lovelace]),
+      }),
+    }),
+  ],
+  { payer: wallet }, // gives the collateral and signs
+);
+```
+
+- At the payer's change address it is the payer's change.
+- At another address, as here, it takes only what is left of the inputs that your parts name. The builder then selects no UTxO of the payer to pay and takes no rewards, and the fee comes out of the named inputs. When they do not cover everything, the error is `INSUFFICIENT_FUNDS`.
+- A Plutus V1 script reads a datum by its hash only: give `{ type: "hash", data }`.
+- A datum function is not data: a plan on a builder with a store refuses it (`NOT_SERIALIZABLE`).
+
+## Divide the Change
+
+`changeSelection` is called when a transaction leaves change. It returns what to set apart. You do not work out what is left: it goes to the payer's change address, or where `rest` says. Here a payment also makes a 5 ada UTxO for the next collateral, unless the payer still holds one:
+
+```tsx
+import { output } from "@meshsdk/core";
+
+const built = await builder.build(
+  output({ address: recipient, value: { lovelace: 5_000_000n } }),
+  {
+    payer: wallet,
+    changeSelection: ({ unspent }) =>
+      unspent.some((utxo) => utxo.value.lovelace >= 5_000_000n)
+        ? {}
+        : { create: [{ value: { lovelace: 5_000_000n }, optional: true }] },
+  },
+);
+```
+
+| Returned | What it does |
+|----------|--------------|
+| `add` | `[{ output, value }]`: adds to outputs of the parts, each named by its label or position |
+| `create` | new outputs, written as `output()` takes one. The address is the payer's change address by default. One with `optional: true` is left out when the change does not cover it. For any other, more inputs are selected |
+| `rest` | where all that is left goes: `{ output }` for an output of the parts, or `{ address?, datum?, label? }` for outputs of its own |
+
+The function gets `change` (all of it, the fee already taken), `changeAddress`, `inputs`, `outputs` and `unspent` (the payer's UTxOs the transaction leaves), and `round`, `fee`, `feeIsEstimate` and `params` as above. Each of `inputs` is `{ utxo, from, label? }`, where `from` is `"part"` or `"selection"`.
+
+When the builder selected inputs of the payer, a `rest` at another address would give the payer's own funds away. That is `INVALID_SELECTION` (`payerFunds`), unless `rest` also says `payerFunds: true`. Payments belong in the parts: a plan does not record the function, so `plan.replan()` would not make such a payment again.
+
+## Use Them in a Plan
+
+Give the options to `plan()` for every step, or to one step as `{ parts, canSelect, coinSelection, ... }`. A plan records data only:
+
+- Functions: `canSelect`, `coinSelection`, `collateralSelection` and `changeSelection` are not recorded, and the steps that `plan.replan()` or `plan.add()` builds do without them. Give them again: to `replan()` as options, as in `replan({ id, coinSelection })`, and for `add()` in the step, as in `add({ refund: { parts, coinSelection } })`. The last three may also be options of the builder. Then every step uses them, also those of `replan()` and `add()`, but not [consolidation steps](/apis/txbuilder/plans#consolidation-steps).
+- Shared input: the first step that `plan.replan()` builds may also spend an input of the step it replaces, so that only one of the two can land. It does so whatever your functions say, also when `canSelect` answers `false` for that input.
+- Payers with parts: the parts in a payer's `utxos` are not recorded either. Give the payer again to `builder.resume()`. Read it anew for `plan.replan()` and give it there: an old list lacks the change of the steps that landed.
+- The next step: a step spends the change of the step before it, also when a native script locks that change and the payer has parts for the script. So `canSelect` must let that change through, and with a time lock each step needs its own `validity` part. Change that a Plutus script locks needs a part that [links](/apis/txbuilder/plans#link-steps) to it.
+- Change at another address: a step that sends its change elsewhere, by `change: true` or by `rest`, leaves none for the next step. A step with `change: true` elsewhere does not spend the change of the step before it either. [Link](/apis/txbuilder/plans#link-steps) such steps, or `plan()` throws `INVALID_OPTION`. Reading an output is enough: `referenceInput({ utxo: { step: "pay", output: 0 } })`.
+- Signatures: `plan.run({ signers })` asks for the keys of a native script, and sends no step before they satisfy it.
+
+## Related
+
+- [UTxOs and Inputs](/apis/txbuilder/utxos) - the forms of a UTxO, chained builds, send everything, collateral parts
+- [Options](/apis/txbuilder/options) - every option with its default
+- [Smart Contracts](/apis/txbuilder/smart-contracts) - spend from a script, reference scripts
+- [Staking Transactions](/apis/txbuilder/staking) - withdraw rewards
+- [Errors](/apis/txbuilder/errors) - `INSUFFICIENT_FUNDS`, `INVALID_SELECTION` and the other codes
+- [Package README](https://github.com/MeshJS/mesh/tree/main/packages/mesh-transaction) - every member of these functions, and the rules in full

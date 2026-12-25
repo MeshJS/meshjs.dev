@@ -38,7 +38,7 @@ Give `spend.plutus` the output, the script and a redeemer (the data you give the
 
 - Find the output with your provider's `fetchAddressUTxOs(address)`, or name it by `{ txHash, outputIndex }`.
 - The datum is read from the output. For an output that holds only a datum hash, add `datum: { data }`.
-- The assets go to the payer's change address unless an `output` part sends them elsewhere.
+- The assets go to the payer's change address unless an `output` part sends them elsewhere. To keep what is left at the script, under a new datum, add an output with `change: true`: see [Put All the Change in One Output](/apis/txbuilder/selection#put-all-the-change-in-one-output).
 - The builder picks collateral: see [Choose the Collateral](/apis/txbuilder/utxos#choose-the-collateral).
 
 ```tsx
@@ -124,7 +124,7 @@ const built = await builder.build(
 
 ## Spend from a Native Script
 
-`spend.native` takes a `NativeScript`, its CBOR or a reference. Native scripts need no redeemer and no collateral. The payer signs by default. Keys the script names that the payer does not hold go in `built.sign({ signers: [wallet, keySigner(key)] })`, and `built.missing` lists the keys that have not signed yet.
+`spend.native` takes a `NativeScript`, its CBOR or a reference. Native scripts need no redeemer and no collateral. The payer signs by default. Keys the script names that the payer does not hold go in `built.sign({ signers: [wallet, keySigner(key)] })`. `built.missing` does not list these keys, because the script decides which of them must sign: see [Sign with Several Signers](/apis/txbuilder/signing#sign-with-several-signers). This part spends one output. To let the builder pick among all the outputs of a script, put such parts in the payer's `utxos`: see [Pay from UTxOs That Scripts Lock](/apis/txbuilder/selection#pay-from-utxos-that-scripts-lock).
 
 ```tsx
 import { ForgeScript, spend } from "@meshsdk/core";
@@ -172,6 +172,7 @@ await plan.run(); // lock, a block, then unlock
 - [Transaction Basics](/apis/txbuilder/basics) - the builder, outputs, signing and submitting
 - [Mint and Burn Assets](/apis/txbuilder/minting) - native and Plutus minting policies
 - [UTxOs and Inputs](/apis/txbuilder/utxos) - read an output, choose collateral and inputs
+- [Selection and Change](/apis/txbuilder/selection) - pay from a script's outputs, and keep the change at the script
 - [Plans](/apis/txbuilder/plans) - lock and unlock in order, with links between steps
 - [Testing on the Emulator](/apis/txbuilder/testing) - test that a script accepts and refuses
 - [Staking Transactions](/apis/txbuilder/staking#use-a-script-as-the-stake-credential) - scripts that run from withdrawals and certificates

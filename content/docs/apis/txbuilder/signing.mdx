@@ -106,6 +106,8 @@ await built.sign({ signers: service });
 
 `signers` takes a list. Each signer is asked, in order, for the keys that have not signed yet. `built.missing` lists the keys still without a signature, each with its `roles`. A missing key is no error by default, so parties can sign one after another. With `partial: false`, `sign()` throws `MISSING_SIGNATURES` if a key is still missing. `submit()` checks the same and sends nothing.
 
+Signers are also asked for the keys that only a native script names. `missing` never lists these keys, because the script decides which of them must sign. `submit()` does not check them, so the ledger refuses the transaction when they are not enough. A plan checks them: `plan.run()` throws `MISSING_SIGNATURES`, and sends nothing, until the signatures satisfy the native scripts of the step.
+
 ```tsx
 import { keySigner } from "@meshsdk/core";
 

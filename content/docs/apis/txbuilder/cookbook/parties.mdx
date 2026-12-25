@@ -1,11 +1,11 @@
 ---
 title: "Several Parties"
-description: "Share a wallet with a native script, check a swap another party built before you sign it, and sign on a cold machine."
+description: "Share a wallet with a native script and pay bills from it, check a swap before you sign it, and sign on a cold machine."
 ---
 
 ## Overview
 
-Three recipes for transactions that more than one party touches: a wallet two keys share, a swap you check before you sign, and a key that signs on a cold machine. Whenever a transaction comes from someone else, you read it before you sign it. Names as in [Before you start](/apis/txbuilder/cookbook#before-you-start), plus `sharedUtxo`, `partnerTx`, `coldAddress`, `coldKey` and `coldTx`.
+Four recipes for transactions that more than one party touches: a wallet two keys share, bills paid from that wallet, a swap you check before you sign, and a key that signs on a cold machine. Whenever a transaction comes from someone else, you read it before you sign it. Names as in [Before you start](/apis/txbuilder/cookbook#before-you-start), plus `sharedUtxo`, `partnerTx`, `coldAddress`, `coldKey` and `coldTx`.
 
 ## Share a Wallet with a Native Script
 
@@ -70,6 +70,48 @@ await received.awaitInclusion();
 - In a 2-of-2 account the second signature is the only control, so party two checks where the funds go and what they cost before signing: see [Read a Transaction Built Elsewhere](/apis/txbuilder/offline#read-a-transaction-built-elsewhere).
 - `missing` never lists a native script's keys: the script decides. `guard.pubKey` names the other party, so `missing` lists its key and `submit()` refuses until it has signed: see [Sign in Turns](/apis/txbuilder/signing#sign-in-turns).
 - `spend.native` needs no redeemer and no collateral. For 2 of 3, guard the partner you agreed to sign with: see [Spend from a Native Script](/apis/txbuilder/smart-contracts#spend-from-a-native-script).
+
+## Pay Bills from a Shared Wallet
+
+Use this when a shared wallet holds many UTxOs and pays several bills. You name none of them: the builder picks them, pays the fee from them and returns the change to the shared address. `partnerWallet` is the other party's wallet.
+
+```tsx
+import { deserializeAddress, output, spend } from "@meshsdk/core";
+import type { NativeScript } from "@meshsdk/core";
+
+const keyOf = (address: string) => deserializeAddress(address).pubKeyHash;
+const shared: NativeScript = {
+  type: "all",
+  scripts: [
+    { type: "sig", keyHash: keyOf(changeAddress) },
+    { type: "sig", keyHash: keyOf(partner) },
+  ],
+};
+const sharedAddress = builder.scriptAddress(shared);
+
+const held = await builder.readPayer(sharedAddress); // the UTxOs of the shared wallet
+const plan = await builder.plan(
+  {
+    rent: output({ address: recipient, value: { lovelace: 20_000_000n } }),
+    salary: output({ address: partner, value: { lovelace: 15_000_000n } }),
+  },
+  {
+    payer: {
+      changeAddress: sharedAddress, // the change stays shared
+      // each UTxO with the script that spends it
+      utxos: held.utxos.map((utxo) => spend.native({ utxo, script: shared })),
+    },
+  },
+);
+console.log(plan.fee, plan.steps.map((step) => step.inputs.length)); // read it first
+await plan.run({ signers: [wallet, partnerWallet] }); // a step goes once both keys signed it
+```
+
+- The shared wallet pays by itself, the fees too, so neither party spends its own ada: see [Pay from UTxOs That Scripts Lock](/apis/txbuilder/selection#pay-from-utxos-that-scripts-lock).
+- The second step spends the change of the first, under the same script: see [Send Several Transactions](/apis/txbuilder/plans#send-several-transactions).
+- `run()` sends no step before its signatures satisfy the script. When the other party signs in its own program, give it the `tx` of every step, in order, and pass what it returns to `plan.addWitnesses()`: see [Collect Signatures Over Several Days](/apis/txbuilder/servers#collect-signatures-over-several-days).
+- The change of the first step is not on chain yet when the other party reads the second. So it reads the second with the outputs of the first: `builder.fromCbor(secondTx, { knownUtxos: first.outputs })`, where `first` is `await builder.fromCbor(firstTx)`.
+- Your own UTxOs can go in the same list, without a part. The builder takes them first, and all the change goes to `changeAddress`, here the shared address: what is left of your own UTxOs becomes shared too. Put in only what you mean to share.
 
 ## Check a Partner's Swap Before You Sign
 
@@ -173,3 +215,4 @@ const signed = unseen.partialTx; // carry it back: built.addWitnesses(signed)
 - [Signing and Submitting](/apis/txbuilder/signing) - signers, signing in turns and the cold machine
 - [Offline and CBOR](/apis/txbuilder/offline) - read a transaction built elsewhere, save and restore
 - [Smart Contracts](/apis/txbuilder/smart-contracts) - spend from a native script
+- [Selection and Change](/apis/txbuilder/selection) - pay from UTxOs that scripts lock
