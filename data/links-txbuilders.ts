@@ -15,6 +15,11 @@ export const metaTxbuilderUtxos = {
   title: "UTxOs and Inputs",
   desc: "Give, limit and chain UTxOs, and set collateral",
 };
+export const metaTxbuilderSelection = {
+  link: `/apis/txbuilder/selection`,
+  title: "Selection and Change",
+  desc: "Choose inputs, collateral and change by your own rules",
+};
 export const metaTxbuilderTime = {
   link: `/apis/txbuilder/time`,
   title: "Time and Validity",
@@ -95,6 +100,7 @@ export const linksTxbuilder = [
   metaTxbuilderBasic,
   metaTxbuilderSigning,
   metaTxbuilderUtxos,
+  metaTxbuilderSelection,
   metaTxbuilderTime,
   metaTxbuilderMinting,
   metaTxbuilderSmartContract,

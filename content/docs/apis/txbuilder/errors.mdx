@@ -110,13 +110,13 @@ A part builder checks its arguments at once, so the error points at the line tha
 | `MISSING_FETCHER` | Something has to be read and there is no provider. Give a `provider`, or pass UTxOs in full |
 | `MISSING_EVALUATOR` | Execution units are needed and there is no evaluator. Give an `evaluator` |
 | `NETWORK_MISMATCH` | An address, wallet, provider or transaction is on another network than `network`. `details.expected` and `details.found` say where. Use one network |
-| `INVALID_OPTION` | An option or argument is not accepted, or a member is unknown. `details.option` names it and `details.allowed` says what is accepted |
+| `INVALID_OPTION` | An option or argument is not accepted, or a member is unknown. `details.option` names it and `details.allowed` says what is accepted. The code also comes when change would go to a Plutus V1 or V2 script without a datum the script can read. Then give the change a datum with [`change: true`](/apis/txbuilder/selection#put-all-the-change-in-one-output) |
 | `UNSUPPORTED_SERIALIZER` | The `serializer` cannot serialize a transaction prototype. Leave it out, or give one with `serializeTxPrototype` |
 | `PROVIDER_FAILED` | A provider read failed. `details.operation` names it, and `error.cause` holds the provider's error |
 | `WALLET_FAILED` | Reading the payer from a wallet failed. Check the wallet, or give `{ changeAddress, utxos }` |
-| `INVALID_SELECTION` | `coinSelection` returned an out ref that is not a candidate. Return candidates only |
+| `INVALID_SELECTION` | A selection function returned an answer that the builder cannot use. `details.reason` says why: see [Reasons of INVALID_SELECTION](#reasons-of-invalid_selection) |
 | `UNKNOWN_LABEL` | `outputOf` asked for a label no output has. `details.labels` lists them |
-| `NOT_SERIALIZABLE` | A part holds a [redeemer function](/apis/txbuilder/smart-contracts#spend-from-a-script), so `toJSON()` and a plan on a builder with a store refuse it. Give the redeemer as data |
+| `NOT_SERIALIZABLE` | A part holds a function: a [redeemer function](/apis/txbuilder/smart-contracts#spend-from-a-script), or the [datum function](/apis/txbuilder/selection#put-all-the-change-in-one-output) of a change output. So the `toJSON()` of a plan, and `plan()` on a builder with a store, refuse it. Give the redeemer or the datum as data |
 
 `MISSING_PARAMETER` comes from these places:
 
@@ -140,14 +140,37 @@ A part builder checks its arguments at once, so the error points at the line tha
 
 | Code | What happened and what to do |
 |------|------------------------------|
-| `INSUFFICIENT_FUNDS` | The payer's UTxOs cannot pay. `details.unit` and `details.missing` say what to add |
-| `INSUFFICIENT_COLLATERAL` | No collateral, or not enough, can be put up (`details.required`, `details.available`). Fund the payer, or drop `topUpCollateral: false` |
+| `INSUFFICIENT_FUNDS` | The payer's UTxOs cannot pay. `details.unit` and `details.missing` say what to add. When `details.reason` is `"change"`, the payment is covered, and only the change is less than an output must hold (`details.changeMinimum`). `details.pool` counts the UTxOs that could not be selected: see [Why a UTxO Was Not Selected](#why-a-utxo-was-not-selected) |
+| `INSUFFICIENT_COLLATERAL` | No collateral, or not enough, can be put up (`details.required`, `details.available`), or `collateralSelection` put up nothing. Fund the payer, let `canSelect` answer `true` for `"collateral"`, drop `topUpCollateral: false`, or return `null` for the built-in rule. A payer with only script-locked UTxOs needs a `collateral` part |
 | `INVALID_COLLATERAL` | Collateral inputs cannot cover the total, or with `collateralReturn: false` one holds a token. Give inputs with lovelace only |
 | `OUTPUT_BELOW_MIN_COIN` | An output holds less lovelace than the ledger requires (`details.coin`, `details.minCoin`). Add lovelace, or leave `lovelace` out |
 | `VALUE_TOO_LARGE` | An output's value is larger than `maxValSize`. Spread the assets over several outputs |
-| `TX_TOO_LARGE` | Over `maxTxSize`. For `details.cause` `parts` or `referenceScripts`, split it into the steps of a plan. For `selection` (many small UTxOs), give the same parts to `builder.plan()`: it puts [consolidation steps](/apis/txbuilder/plans#consolidation-steps) before the step, unless the step has `sendAllTo` or the plan has `consolidate: false` |
+| `TX_TOO_LARGE` | Over `maxTxSize`. For `details.cause` `parts` or `referenceScripts`, split it into the steps of a plan. For `selection` (many small UTxOs), give the same parts to `builder.plan()`: it puts [consolidation steps](/apis/txbuilder/plans#consolidation-steps) before the step, unless the step has `sendAllTo`, the plan has `consolidate: false`, or a Plutus script locks the UTxOs |
 | `FEE_TOO_LOW` | The `fee` you gave is below the minimum (`details.minFee`). Drop it, or give a higher one |
 | `FEE_NOT_CONVERGED` | Balancing did not settle on a fee within its rounds. This is rare |
+
+### Why a UTxO Was Not Selected
+
+`details.pool` of `INSUFFICIENT_FUNDS` counts the payer's UTxOs (`given`) and those that could be selected (`selectable`). `given` also counts the UTxOs that a part already spends. When a `change: true` output is at another address than the payer's, `selectable` is `0`: the payer's UTxOs are not selected to pay. The other members count what was left out, each UTxO by the first reason that applies:
+
+| Member of `pool` | Why it was left out |
+|------------------|---------------------|
+| `scriptLocked` | A script locks it, and the payer gives no part that spends it: see [Pay from UTxOs That Scripts Lock](/apis/txbuilder/selection#pay-from-utxos-that-scripts-lock) |
+| `timeLocked` | The transaction's validity interval does not meet the time lock of its native script. Give a [`validity`](/apis/txbuilder/time) part that does |
+| `scriptMissing` | Its part reads the script from an output that is not there for this transaction: another transaction spends that output, or a later step makes it. Give the script itself, or another output that holds it |
+| `readByParts` | A part reads it, or a script it holds |
+| `excludedByFilter` | `canSelect` answered `false` |
+| `spentByAfter` | A transaction given in `after`, or an earlier step of the plan, spends it |
+
+### Reasons of INVALID_SELECTION
+
+| `details.reason` | What the function returned |
+|------------------|----------------------------|
+| `notACandidate` | `coinSelection` or `collateralSelection`: an out ref that is not among the `candidates` (`details.utxo`) |
+| `tooManyCollateral` | `collateralSelection`: more UTxOs than a transaction takes (`details.count`, `details.max`) |
+| `noSuchOutput` | `changeSelection`: an `output` that the parts do not make (`details.output`) |
+| `beyondChange` | `changeSelection`: more of a token than the change holds (`details.unit`, `details.missing`) |
+| `payerFunds` | `changeSelection`: a `rest` at another address than the payer's change address, though funds of the payer were selected (`details.address`). Say `payerFunds: true` in `rest` if you mean it |
 
 ### Scripts
 
@@ -167,7 +190,7 @@ These are `TxPlanError`s, from a `BuiltTx` or a plan.
 | `SIGN_DECLINED` | The user declined to sign. Nothing changed, and asking again is your choice |
 | `SIGNER_FAILED` | The signer failed, timed out or changed accounts (`details.reason`: `error`, `timeout`, `accountChanged`). After an account change, connect again and pass the new api as `signers` |
 | `INVALID_WITNESS` | A witness that cannot be decoded or is not of this transaction. Sign the transaction of this build |
-| `MISSING_SIGNATURES` | A key has not signed, or nobody can sign. Nothing was sent. `built.missing` lists the keys. Name a signer |
+| `MISSING_SIGNATURES` | A key has not signed, or nobody can sign. Nothing was sent. `built.missing` lists the keys. Name a signer. A plan also throws it when the signatures of a step do not satisfy its native scripts. `missing` does not list those keys, so name the signers that the script needs |
 | `MISSING_SUBMITTER` | There is no submitter. Nothing was sent. Give a `provider` or a `submitter`, or call `built.submit({ submitter: wallet })` |
 | `NOT_YET_VALID` | The lower bound of validity is ahead of the tip. Nothing was sent. Call again after `error.retryAfterMs` |
 | `SUBMIT_FAILED` | The outcome is unknown: the bytes may have arrived. Call `submit()` again on the same `BuiltTx`. `details.reason` is `unavailable`, `rateLimited`, `unauthorized`, `refused` or `unknown`. After `unauthorized`, fix the API key first |
@@ -220,5 +243,6 @@ The lists of codes, reasons and warnings can grow, so keep a default branch when
 - [Signing and Submitting](/apis/txbuilder/signing) - signers, submitters and safe retries
 - [Plans](/apis/txbuilder/plans) - statuses, deadlines and what to do after a step fails
 - [Options](/apis/txbuilder/options) - the options behind many of these codes
+- [Selection and Change](/apis/txbuilder/selection) - which UTxOs pay, and what the selection functions return
 - [Migration Errors and Differences](/apis/txbuilder/migration/errors) - old messages and their new codes
 - [Package README](https://github.com/MeshJS/mesh/tree/main/packages/mesh-transaction) - every code with its details

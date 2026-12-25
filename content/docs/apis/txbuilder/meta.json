@@ -5,6 +5,7 @@
     "basics",
     "signing",
     "utxos",
+    "selection",
     "time",
     "---Plans and Servers---",
     "plans",

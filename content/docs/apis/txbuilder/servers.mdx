@@ -33,7 +33,7 @@ const builder = new TxBuilder({
 
 ## Use One Id for One Plan
 
-On a builder with a store every plan needs an `id` (`MISSING_ID`). The same id with the same steps and options returns the recorded plan and builds nothing, so a repeated request handler is safe. Other steps or options under a known id are `PLAN_EXISTS`, and nothing is written. A new id is a new order: the same steps under a new id are paid again.
+On a builder with a store every plan needs an `id` (`MISSING_ID`). The same id with the same steps and options returns the recorded plan and builds nothing, so a repeated request handler is safe. Other steps or options under a known id are `PLAN_EXISTS`, and nothing is written. Functions such as `canSelect` and `coinSelection` are not compared: the recorded plan comes back as it was made. A new id is a new order: the same steps under a new id are paid again.
 
 ```tsx
 import { output } from "@meshsdk/core";

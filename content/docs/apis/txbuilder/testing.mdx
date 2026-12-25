@@ -17,7 +17,7 @@ Examples use `recipient` and `partner` from [Transaction Basics](/apis/txbuilder
 
 ## Create and Fund an Emulator
 
-`TxEmulator.create` needs the `validator`. `network` is mainnet by default: give the network of your builder. `fund(address, value)` adds one output with no datum and returns it. Its transaction hash comes from a counter, so it is the same on every run. To start with more state, `create` also takes `utxos`, `params` and `slot`.
+`TxEmulator.create` needs the `validator`. `network` is mainnet by default: give the network of your builder. `fund(address, value)` adds one output with no datum and returns it. Its transaction hash comes from a counter, so it is the same on every run. To start with more state, `create` also takes `utxos`, `params` and `slot`. `emulator.setAccount({ rewardAddress, rewards: "20000000", drep: "alwaysAbstain" })` gives a stake address rewards to withdraw.
 
 Make the wallet without a fetcher, so that the builder reads its UTxOs from the emulator. A wallet that reads UTxOs from a chain hands the builder outputs the emulator does not hold, and `submit()` is refused.
 
@@ -82,7 +82,7 @@ console.log(early.accepted, late.accepted); // false true
 
 ## Run a Plan
 
-A plan waits for blocks and deadlines, which a test should not. In `planDefaults`, `confirmations: 0` makes a step `final` as soon as it is included, and `expiryMarginMs: 0` makes it `expired` right after its end of validity. A short `pollMs` (the pause between two looks at the chain) and `resendMs` (how often the same bytes of a sent step go again) keep the waiting short. Use them in tests only: see [Set Deadlines and Waiting](/apis/txbuilder/plans#set-deadlines-and-waiting). On a real chain keep the defaults.
+A plan waits for blocks and deadlines, which a test should not. In `planDefaults`, `confirmations: 0` makes a step `final` as soon as it is included, and `expiryMarginMs: 0` makes it `expired` right after its end of validity, once the clock of your computer is past it too: to test that, start the emulator at a `slot` in the past. A short `pollMs` (the pause between two looks at the chain) and `resendMs` (how often the same bytes of a sent step go again) keep the waiting short. Use them in tests only: see [Set Deadlines and Waiting](/apis/txbuilder/plans#set-deadlines-and-waiting). On a real chain keep the defaults.
 
 ```tsx
 import { output, TxBuilder } from "@meshsdk/core";
