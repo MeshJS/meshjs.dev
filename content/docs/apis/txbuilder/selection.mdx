@@ -186,7 +186,7 @@ const built = await builder.build(
 );
 ```
 
-- Several are tried one after another, in the order of the parts, and before the UTxOs that `canSelect` answers `"last"` for. When the rewards are not enough, those UTxOs are tried without the rewards first. To withdraw in any case, leave `when` out.
+- Several are tried in the order of the parts, each added to those before it, so give the largest first. They come before the UTxOs that `canSelect` answers `"last"` for. When the rewards are not enough, those UTxOs are tried without the rewards first. To withdraw in any case, leave `when` out.
 - Only a key's withdrawal has `when`. One of a script runs the script, so it is never left out.
 - The ledger lets a key withdraw only once its vote is delegated, which the builder does not check: see [Delegation](/apis/txbuilder/certificates#delegation).
 
