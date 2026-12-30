@@ -15,7 +15,8 @@ import { HowToSchema } from "@/components/seo";
     { name: "List an asset", text: "Send NFT to script address with datum containing sale details." },
     { name: "Cancel listing", text: "Redeem UTxO as seller with cancel redeemer." },
     { name: "Purchase asset", text: "Pay seller and receive NFT with buy redeemer." },
-    { name: "Update price", text: "Redeem and re-list with new datum." }
+    { name: "Update price", text: "Redeem and re-list with new datum." },
+    { name: "Test cancellation", text: "Check that only the seller can recover a listed token on the emulator." }
   ]}
 />
 
@@ -374,6 +375,15 @@ async function updateListingPrice(
 ```
 
 **What to expect:** The listing is updated with the new price while remaining at the script address.
+
+### Step 8: Unit test cancellation
+
+Before submitting to a network, run the [local setup and payment test](/apis/txbuilder/testing#run-a-payment-test) from **Test your dapp**. Then run the [marketplace exercise](/resources/cardano-course/04-contract-testing#step-8-test-a-listing-in-mesh) and adapt it to the listing and cancellation functions above.
+
+1. Fund the seller and a second wallet with ADA and collateral. Give only the seller the token from Step 3.
+2. Submit the listing to the emulator. Save its transaction hash and output index.
+3. Try to cancel it as the second wallet. Assert that script evaluation fails and the same output is still available.
+4. Cancel as the seller. Check that the listing is spent and that the seller has the token again.
 
 ## Complete Example
 

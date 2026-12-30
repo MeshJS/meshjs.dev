@@ -1,13 +1,76 @@
 ---
-title: "Testing on the Emulator"
+title: "Test your dapp"
+icon: "BeakerIcon"
 description: "Run builds, plans and scripts against a local ledger whose clock moves only when your test moves it."
 ---
 
 ## Overview
 
-`TxEmulator` of `@meshsdk/tx-emulator` is a local Cardano ledger. It is a provider, a submitter and an evaluator, so a `TxBuilder` can use it in place of a chain. A transaction you submit changes the ledger for the next one, and the clock moves only when the test moves it. Use it for tests that must be fast and repeatable. Install it with `npm install @meshsdk/tx-emulator`.
+`TxEmulator` of `@meshsdk/tx-emulator` is a local Cardano ledger. It is a provider, a submitter and an evaluator, so a `TxBuilder` can use it in place of a chain. A transaction you submit changes the ledger for the next one, and the clock moves only when the test moves it. Use it for tests that must be fast and repeatable.
 
-Examples use `recipient` and `partner` from [Transaction Basics](/apis/txbuilder/basics), and these names, which your application defines:
+## Run a payment test
+
+Start in an empty directory with Node.js 22 or later. Install the packages once. After that, the test runs offline without a provider account, API key or testnet funds.
+
+```bash
+npm init -y
+npm install @meshsdk/core@2.0.1 @meshsdk/tx-emulator@2.0.1
+npm install -D tsx@4
+```
+
+Save this as `payment.test.ts`. Each run creates two accounts from a fresh test mnemonic. The `preprod` setting selects network parameters locally. Only the payer starts with funds.
+
+```ts
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { MeshWallet, output, TxBuilder } from "@meshsdk/core";
+import { TxEmulator } from "@meshsdk/tx-emulator";
+
+test("pay 5 ADA to a fresh address", async () => {
+  const words = MeshWallet.brew();
+  assert.ok(Array.isArray(words));
+  const network = "preprod";
+  const emulator = await TxEmulator.create({ network, validator: "scalus" });
+  const makeWallet = (accountIndex: number) =>
+    new MeshWallet({
+      networkId: 0,
+      accountIndex,
+      key: { type: "mnemonic", words },
+    });
+  const payer = makeWallet(0);
+  const receiver = makeWallet(1);
+  await payer.init();
+  await receiver.init();
+  const address = await receiver.getChangeAddress();
+  emulator.fund(await payer.getChangeAddress(), { lovelace: 20_000_000n });
+
+  const builder = new TxBuilder({ network, provider: emulator });
+  const payment = await builder.build(
+    output({ address, value: { lovelace: 5_000_000n } }),
+    { payer },
+  );
+  await payment.sign();
+  await payment.submit();
+
+  const received = emulator.utxos({ address });
+  assert.equal(received.length, 1);
+  assert.deepEqual(received[0].output.amount, [
+    { unit: "lovelace", quantity: "5000000" },
+  ]);
+});
+```
+
+```bash
+node --import tsx --test payment.test.ts
+```
+
+Look for one passing test. The receiver has exactly one output containing 5 ADA. Change the payment to 6 ADA and keep the assertion at 5 ADA to see the test fail. Restore the amount before continuing.
+
+Next, [test who can spend a locked token](/resources/cardano-course/04-contract-testing#step-8-test-a-listing-in-mesh).
+
+## Setup for the remaining examples
+
+The following snippets use `recipient` and `partner` from [Transaction Basics](/apis/txbuilder/basics), and these names, which your application defines:
 
 - `validator` - a `TxValidator` of `@meshsdk/tx-emulator`: it decides whether a transaction is valid. See the [package README](https://github.com/MeshJS/mesh/tree/main/packages/mesh-tx-emulator) for the validators
 - `words` - the mnemonic of a test wallet, as a list of words
@@ -26,6 +89,7 @@ import { MeshWallet } from "@meshsdk/core";
 import { TxEmulator } from "@meshsdk/tx-emulator";
 
 const wallet = new MeshWallet({ networkId: 0, key: { type: "mnemonic", words } });
+await wallet.init();
 const changeAddress = await wallet.getChangeAddress();
 const emulator = await TxEmulator.create({ validator, network: "preprod" });
 emulator.fund(changeAddress, { lovelace: 100_000_000n });

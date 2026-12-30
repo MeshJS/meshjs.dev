@@ -9,7 +9,7 @@ Three tests on the `TxEmulator` of `@meshsdk/tx-emulator` (`npm install @meshsdk
 
 ## Test a Payment Plan on the Emulator
 
-Use this for a test of a whole flow, a plan sent to its end and the balances afterwards, with a `setup()` that the other tests of this page share. `validator` is the `TxValidator` of the emulator and `words` the mnemonic of a test wallet, as in [Testing on the Emulator](/apis/txbuilder/testing#create-and-fund-an-emulator).
+Use this for a test of a whole flow, a plan sent to its end and the balances afterwards, with a `setup()` that the other tests of this page share. `validator` is the `TxValidator` of the emulator and `words` the mnemonic of a test wallet, as in [Test your dapp](/apis/txbuilder/testing#create-and-fund-an-emulator).
 
 ```tsx
 import { MeshWallet, output, TxBuilder } from "@meshsdk/core";
@@ -115,6 +115,6 @@ it("refuses a payment the wallet cannot afford", async () => {
 
 ## Related
 
-- [Testing on the Emulator](/apis/txbuilder/testing) - validators, time, forks and scripts that refuse
+- [Test your dapp](/apis/txbuilder/testing) - validators, time, forks and scripts that refuse
 - [Plans](/apis/txbuilder/plans) - send transactions in order
 - [Errors](/apis/txbuilder/errors) - every code and which a retry can fix
