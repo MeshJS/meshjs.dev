@@ -1,6 +1,6 @@
 ---
 title: "Lesson 4: Contract Testing"
-description: "Test Aiken smart contracts using mock transactions and the vodka testing library."
+description: "Test Aiken validators with mock transactions and check a marketplace spend on the Mesh emulator."
 ---
 import Link from "fumadocs-core/link";
 
@@ -9,6 +9,7 @@ import Link from "fumadocs-core/link";
 By the end of this lesson, you will be able to:
 
 - Write unit tests for Aiken validators
+- Check that only the seller can cancel a listing on the Mesh emulator
 - Build mock transactions using the `mocktail` library
 - Test success and failure cases systematically
 - Use parameterized test cases for comprehensive coverage
@@ -573,6 +574,85 @@ You see output showing all tests passing:
     │ PASS fail_continue_counting_app_expired
     ┕━━━━━━━━━━━━━━━ 9 tests | 9 passed | 0 failed
 ```
+
+## Step 8: Test a listing in Mesh
+
+The Aiken tests above construct the transaction context by hand. Now exercise the same owner-signature rule through a transaction builder. This example uses Mesh’s packaged marketplace validator so you can run it independently of the counter project.
+
+Start in the Node project from [Test your dapp](/apis/txbuilder/testing#run-a-payment-test). Add the marketplace package and save the test below as `listing.test.ts`.
+
+```bash
+npm install @meshsdk/contract@2.0.1
+```
+
+Both accounts have funds and a separate collateral output. Only the seller owns the token. Listing it locks the token at the script address. The builder evaluates the cancellation before signing, so the outsider’s attempt should fail during construction.
+
+```ts
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CachedFetcher, MeshWallet, TxBuilder } from "@meshsdk/core";
+import { MeshMarketplaceContract } from "@meshsdk/contract";
+import { TxEmulator } from "@meshsdk/tx-emulator";
+
+test("only the seller can cancel a listing", async () => {
+  const words = MeshWallet.brew();
+  assert.ok(Array.isArray(words));
+  const network = "preprod";
+  const emulator = await TxEmulator.create({ network, validator: "scalus" });
+  const builder = new TxBuilder({ network, provider: emulator });
+  const fundedWallet = async (accountIndex: number) => {
+    const wallet = new MeshWallet({
+      networkId: 0,
+      accountIndex,
+      fetcher: emulator,
+      key: { type: "mnemonic", words },
+    });
+    await wallet.init();
+    const address = await wallet.getChangeAddress();
+    emulator.fund(address, { lovelace: 100_000_000n });
+    emulator.fund(address, { lovelace: 5_000_000n }); // collateral
+    return wallet;
+  };
+  const seller = await fundedWallet(0);
+  const outsider = await fundedWallet(1);
+  const address = await seller.getChangeAddress();
+  const unit = "ab".repeat(28) + "01";
+  emulator.fund(address, { lovelace: 2_000_000n, [unit]: 1n });
+
+  const market = (wallet: MeshWallet) =>
+    new MeshMarketplaceContract({ builder, wallet }, address, 200);
+  const store = market(seller);
+  const listings = () => emulator.utxos({ address: store.scriptAddress });
+  async function submit(tx: string) {
+    await emulator.submitTx(await seller.signTx(tx, true));
+    CachedFetcher.wrap(emulator).clearVolatile();
+  }
+
+  await submit(await store.listAsset(unit, 20_000_000));
+  const [listing] = listings();
+  assert.ok(listing);
+  assert.ok(
+    listing.output.amount.some((a) => a.unit === unit && a.quantity === "1"),
+  );
+  await assert.rejects(market(outsider).delistAsset(listing), {
+    code: "EVALUATION_FAILED",
+  });
+  assert.deepEqual(listings()[0].input, listing.input);
+
+  await submit(await store.delistAsset(listing));
+  assert.equal(listings().length, 0);
+  const assets = emulator.utxos({ address }).flatMap((u) => u.output.amount);
+  assert.ok(assets.some((a) => a.unit === unit && a.quantity === "1"));
+});
+```
+
+```bash
+node --import tsx --test listing.test.ts
+```
+
+A passing run checks both branches. The outsider gets `EVALUATION_FAILED` and the original listing remains unspent. The seller then spends that same output and recovers the token. Clearing the cached reads after submission lets the next build see the updated ledger.
+
+Try replacing `market(outsider)` with `market(seller)`. The rejection assertion should now fail because the seller can build a valid cancellation.
 
 ## Key Concepts Explained
 
