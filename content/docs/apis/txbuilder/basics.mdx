@@ -98,7 +98,7 @@ Add these parts to the list you give to `build()`.
 
 ### Choose Inputs
 
-The builder picks the payer's inputs. To spend a particular output, add a `spend.pubKey({ utxo })` part. To limit or replace the choice, see [UTxOs and Inputs](/apis/txbuilder/utxos).
+The builder picks the payer's inputs. To spend a particular output, add a `spend.pubKey({ utxo })` part. To limit the choice, see [UTxOs and Inputs](/apis/txbuilder/utxos). To choose by your own rule, or to shape the change, see [Selection and Change](/apis/txbuilder/selection).
 
 ### Add a Message or Metadata
 
@@ -177,6 +177,7 @@ try {
 
 - [Signing and Submitting](/apis/txbuilder/signing) - keys, your own signer, several signers and retries
 - [UTxOs and Inputs](/apis/txbuilder/utxos) - give, limit or chain UTxOs, and set collateral
+- [Selection and Change](/apis/txbuilder/selection) - choose inputs, collateral and change by your own rules
 - [Plans](/apis/txbuilder/plans) - send transactions in order
 - [Errors](/apis/txbuilder/errors) - every code and which a retry can fix
 - [Migrating to TxBuilder](/apis/txbuilder/migration) - move from the `MeshTxBuilder` chain

@@ -25,6 +25,7 @@ Give these to `new TxBuilder({...})`. Only `network` is required, and a builder 
 | `serializer` | An `IMeshTxSerializer` with `serializeTxPrototype` | the built-in encoder |
 | `planDefaults` | Defaults of plans: `ttlMs`, `expiryMarginMs`, `confirmations`, `pollMs`, `resendMs`. See [Plan Options](#plan-options) | built-in values |
 | `store` | A `TxPlanStore` that records every plan, so it can be resumed by its `id` | none: plans are not recorded |
+| `coinSelection`, `collateralSelection`, `changeSelection` | The rules of every build, and of every step you give to a plan. A build may name its own, or `null` for the built-in rule. See [Payer and Inputs](#payer-and-inputs), and for `collateralSelection` [Fee, Collateral and Keys](#fee-collateral-and-keys) | the built-in rules |
 
 ## Build Options
 
@@ -34,9 +35,10 @@ Give these to `builder.build(parts, {...})`.
 
 | Option | What it does | Default |
 |--------|--------------|---------|
-| `payer` | Who pays and gets the change: a wallet, an address, or `{ changeAddress, utxos }` | none: `MISSING_PAYER` |
-| `canSelect` | `(utxo) => boolean`: which of the payer's UTxOs may be selected. Script-locked UTxOs and UTxOs the parts read are never selected | all selectable UTxOs |
-| `coinSelection` | `(need, candidates) => outRefs`: replaces the built-in selection for this build | the built-in selection |
+| `payer` | Who pays and gets the change: a wallet, an address, or `{ changeAddress, utxos }`. The `utxos` may hold `spend.*` parts for [UTxOs that scripts lock](/apis/txbuilder/selection#pay-from-utxos-that-scripts-lock) | none: `MISSING_PAYER` |
+| `canSelect` | A function `(utxo, use)` that answers `true`, `false` or `"last"`: [which of the payer's UTxOs may be selected](/apis/txbuilder/selection#keep-utxos-out-or-for-last), where `use` is `"payment"` or `"collateral"`. UTxOs the parts read are never selected, nor is one that a script locks unless the payer gives the part that spends it | all selectable UTxOs |
+| `coinSelection` | `({ need, candidates, price, ... }) => outRefs`, or `{ name, selectInputs }`: [chooses the inputs](/apis/txbuilder/selection#choose-the-inputs). `null` is the built-in rule | the builder's, else the built-in rule |
+| `changeSelection` | `({ change, ... }) => { add, create, rest }`, or `{ name, selectChange }`: [divides the change](/apis/txbuilder/selection#divide-the-change). Not with `sendAllTo`. `null` is the built-in rule | the builder's, else one change output, or several when its tokens do not fit in one |
 | `sendAllTo` | Spends every selectable UTxO and sends what is left to this address | none |
 | `knownUtxos` | Outputs that parts name by out ref and the provider may not know yet | none |
 | `after` | Transactions built before and not yet seen by the provider (a `BuiltTx`, a `TxPlan` or a list). Their inputs are not selected again, and their outputs can be spent | none |
@@ -46,6 +48,7 @@ Give these to `builder.build(parts, {...})`.
 | Option | What it does | Default |
 |--------|--------------|---------|
 | `fee` | A fee in lovelace (`bigint`) that goes into the body as given. Too low is `FEE_TOO_LOW`; above the minimum is the warning `FEE_ABOVE_MINIMUM` | worked out |
+| `collateralSelection` | `({ need, candidates, inputs }) => outRefs`, or `{ name, selectCollateral }`: [chooses the collateral](/apis/txbuilder/selection#choose-the-collateral) that `collateral` parts do not cover. `null` is the built-in rule | the builder's, else the built-in rule |
 | `topUpCollateral` | `true`: collateral inputs you give that do not cover the collateral get more from the payer. `false`: they are used as given, and a shortfall is `INSUFFICIENT_COLLATERAL` | `true` |
 | `collateralReturn` | `true`: the transaction states its total collateral and returns the rest. `false`: collateral inputs only, with all of their lovelace at stake (`COLLATERAL_FORFEITED`) | `true` |
 | `extraKeyWitnesses` | A number: key witnesses expected beyond those the parts call for | none |
@@ -123,6 +126,7 @@ await plan.run({ waitFor: "final", timeoutMs: 30 * 60_000 });
 ## Related
 
 - [Transaction Basics](/apis/txbuilder/basics) - the builder, the payer, signing and submitting
+- [Selection and Change](/apis/txbuilder/selection) - the selection options with examples
 - [Plans](/apis/txbuilder/plans) - how the plan options work together
 - [Signing and Submitting](/apis/txbuilder/signing) - signers, submitters and partial signing
 - [Errors](/apis/txbuilder/errors) - the error codes these options can raise

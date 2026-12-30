@@ -13,7 +13,7 @@ Payer, outputs, metadata and validity become parts, and signing and submitting m
 |-----|-----|
 | `new MeshTxBuilder({ fetcher: provider })`, one per transaction | `new TxBuilder({ network, provider })`, one for all. `network` is `"mainnet"`, `"preprod"`, `"preview"`, or `customNetwork(...)` for a devnet. |
 | `.complete()` returns a CBOR string | `builder.build()` returns a `BuiltTx`. `built.tx` is the string. |
-| `selectUtxosFrom(utxos)` | `{ payer }`. To limit or replace the built-in selection, use `canSelect` or `coinSelection`. |
+| `selectUtxosFrom(utxos)` | `{ payer }`. To limit or replace the built-in selection, use `canSelect` or `coinSelection`: see [Selection and Change](/apis/txbuilder/selection). |
 | `.txIn(hash, index, amount, address)` | `spend.pubKey({ utxo })` |
 | `.setFee("200000")` | the build option `fee: 200_000n` |
 | `.signingKey(key)` and `.completeSigning()` | `built.sign({ signers: keySigner(key) })`. `key` is hex, bech32 such as `ed25519_sk`, or the `cborHex` of a key file. |

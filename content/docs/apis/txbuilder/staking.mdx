@@ -64,6 +64,10 @@ const built = await builder.build(
 
 To state the amount yourself, write `amount: 5_000_000n`. It must equal the whole balance.
 
+- To take rewards only when the payer's UTxOs do not cover the transaction, add `when: "needed"`: see [Withdraw Rewards Only When Needed](/apis/txbuilder/selection#withdraw-rewards-only-when-needed).
+- Rewards are withdrawn whole, so only one transaction can take them. When an earlier step of the plan, or a transaction given in `after`, already withdraws them, `"all"` is `0`.
+- The ledger lets a key withdraw only once its vote is delegated. The builder does not check this: see [Delegation](/apis/txbuilder/certificates#delegation).
+
 ## Deregister a Stake Key
 
 Deregistering refunds `keyDeposit`: see [Deposits](/apis/txbuilder/certificates#deposits). The reward balance must be empty, so withdraw it in the same transaction.

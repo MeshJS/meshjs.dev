@@ -25,15 +25,15 @@ import { HowToSchema, FAQSchema } from "@/components/seo";
     },
     {
       question: "Why do I get 'insufficient funds' when my wallet has enough ADA?",
-      answer: "The builder counts only the UTXOs it may select: UTXOs your parts only read, UTXOs canSelect refuses and script-locked UTXOs are left out, and error.details.pool counts each kind. ADA held with native tokens can be spent, but the tokens go to change, which needs its own minimum ADA: error.details.reason is 'change' when only that minimum is short. Too many small UTXOs fail with TX_TOO_LARGE instead."
+      answer: "The builder counts only the UTXOs it may select: UTXOs your parts only read, UTXOs canSelect refuses and script-locked UTXOs given without the part that spends them are left out, and error.details.pool counts each kind. ADA held with native tokens can be spent, but the tokens go to change, which needs its own minimum ADA: error.details.reason is 'change' when only that minimum is short. Too many small UTXOs fail with TX_TOO_LARGE instead."
     },
     {
       question: "What coin selection algorithm does Mesh use?",
-      answer: "TxBuilder takes each token the transaction needs from the UTXOs that hold the most of it, then lovelace from plain UTXOs first (no tokens, no reference script), largest first. It adds inputs until they cover the outputs, deposits, fee and the minimum ADA of the change. The coinSelection option replaces this rule, and canSelect limits which UTXOs it may take."
+      answer: "TxBuilder takes each token the transaction needs from the UTXOs that hold the most of it, then lovelace from plain UTXOs first (no tokens, no reference script), largest first. It adds inputs until they cover the outputs, deposits, fee and the minimum ADA of the change. The coinSelection option replaces this rule, and canSelect limits which UTXOs it may take. collateralSelection picks the collateral of a Plutus transaction, and changeSelection divides the change."
     },
     {
       question: "Can bad coin selection cause wallet fragmentation?",
-      answer: "Yes. Many small change outputs fragment your wallet over time, making future transactions harder to build. TxBuilder returns the change in one output, and splits it only when its tokens do not fit in one."
+      answer: "Yes. Many small change outputs fragment your wallet over time, making future transactions harder to build. TxBuilder returns the change in one output, and splits it only when its tokens do not fit in one, or as your changeSelection function says."
     }
   ]}
 />
@@ -109,7 +109,16 @@ const built = await builder.build(
 | Satisfies minimums | Adds inputs until they cover outputs, deposits, fee, and the change's minimum ADA |
 | Reports shortfalls | `INSUFFICIENT_FUNDS` names the unit and the amount missing |
 
-To keep some UTXOs out of the choice, pass `canSelect`. To pick inputs by your own rule, pass `coinSelection`. See [UTxOs and Inputs](/apis/txbuilder/utxos).
+To change what it does, pass an option of `build()`:
+
+| Option | What it does |
+|--------|--------------|
+| `canSelect` | Keeps some UTXOs out of the choice, or for last |
+| `coinSelection` | Picks the inputs by your own rule |
+| `collateralSelection` | Picks the collateral of a Plutus transaction by your own rule |
+| `changeSelection` | Divides the change, for example to keep a UTXO ready as collateral |
+
+See [Selection and Change](/apis/txbuilder/selection).
 
 ---
 
@@ -183,7 +192,7 @@ async function buildTransaction(amount: bigint) {
 }
 ```
 
-`error.details` also holds `required`, `available` and `reason`: `payment`, `change` when only the change's minimum ADA is short, or `noUtxos`. Its `pool` counts the payer's UTXOs, and those it could not select because they are script-locked, read by your parts, refused by `canSelect`, or spent by a transaction given in `after`.
+`error.details` also holds `required`, `available` and `reason`: `payment`, `change` when only the change's minimum ADA is short, or `noUtxos`. Its `pool` counts the payer's UTXOs, and those it could not select because they are script-locked, read by your parts, refused by `canSelect`, or spent by a transaction given in `after`: see [Why a UTxO Was Not Selected](/apis/txbuilder/errors#why-a-utxo-was-not-selected).
 
 ---
 
@@ -214,3 +223,4 @@ async function buildTransaction(amount: bigint) {
 | Transaction failures | [/resources/challenges/transaction-failures](/resources/challenges/transaction-failures) |
 | Wallet integration | [/resources/challenges/wallet-integration](/resources/challenges/wallet-integration) |
 | Transaction builder | [/resources/solutions/transaction-builder](/resources/solutions/transaction-builder) |
+| Selection and change in TxBuilder | [/apis/txbuilder/selection](/apis/txbuilder/selection) |
